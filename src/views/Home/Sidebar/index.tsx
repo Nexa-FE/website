@@ -1,20 +1,23 @@
 import Button from "@/components/Button";
 import Logo from "@/components/Logo";
 import ClientScroll from "./ClientScroll";
+import SocialAndPrivacy from "./SocialAndPrivacy";
 
 const HomeSidebar = () => {
   return (
-    <div className="w-[510px] flex-col h-full gap-[20px]">
-      <div className="p-[32px] flex-col justify-between flex-1 gap-[20px]">
-        <Logo />
-        <div className="flex-col gap-[20px]">
+    <div className="w-[510px] h-full overflow-y-auto hide-scrollbar">
+      <div className="flex-col justify-between h-full gap-[20px] py-[32px] min-h-[500px]">
+        <div className="px-[32px]">
+          <Logo />
+        </div>
+        <div className="flex-col gap-[20px] px-[32px]">
           <div className="text-[32px] tracking-[-0.02em]">The creative story surrounding your vision begins here.</div>
           <Button>Get Started</Button>
         </div>
-      </div>
-      <div className="pt-[145px] pb-[32px] flex-col-center gap-[60px]">
-        <ClientScroll />
-        <div className="h-[24px] flex-row-center"></div>
+        <div className="flex-col-center gap-[60px]">
+          <ClientScroll />
+          <SocialAndPrivacy />
+        </div>
       </div>
     </div>
   )
