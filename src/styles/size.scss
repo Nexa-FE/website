@@ -1,0 +1,35 @@
+@import './utils.scss';
+
+$sizeArr: 2;
+
+
+$wArr: 1;
+
+$hArr: 372;
+
+@each $size in $sizeArr {
+  .vw-w-#{$size} {
+    width: mvw(#{$size});
+  }
+
+  .vw-h-#{$size} {
+    height: mvw(#{$size});
+  }
+
+  .vw-size-#{$size} {
+    width: mvw(#{$size});
+    height: mvw(#{$size});
+  }
+}
+
+@each $w in $wArr {
+  .vw-w-#{$w} {
+    width: mvw(#{$w});
+  }
+}
+
+@each $h in $hArr {
+  .vw-h-#{$h} {
+    height: mvw(#{$h});
+  }
+}

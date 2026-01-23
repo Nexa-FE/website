@@ -1,0 +1,17 @@
+@import './utils.scss';
+
+$borderSizeArr: 1;
+
+@each $borderSize in $borderSizeArr {
+  .vw-border-#{$borderSize} {
+    border-width: mvw(#{$borderSize});
+  }
+}
+
+$radiusArr: 4;
+
+@each $radius in $radiusArr {
+  .vw-rounded-#{$radius} {
+    border-radius: mvw(#{$radius});
+  }
+}

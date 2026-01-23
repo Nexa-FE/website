@@ -1,0 +1,77 @@
+@import './utils.scss';
+
+$marginArr: 8;
+
+@each $marginValue in $marginArr {
+  .vw-ml-#{$marginValue} {
+    margin-left: mvw(#{$marginValue});
+  }
+
+  .vw-mr-#{$marginValue} {
+    margin-right: mvw(#{$marginValue});
+  }
+
+  .vw-mt-#{$marginValue} {
+    margin-top: mvw(#{$marginValue});
+  }
+
+  .vw-mb-#{$marginValue} {
+    margin-bottom: mvw(#{$marginValue});
+  }
+
+  .vw-mx-#{$marginValue} {
+    margin-inline: mvw(#{$marginValue});
+  }
+
+  .vw-my-#{$marginValue} {
+    margin-block: mvw(#{$marginValue});
+  }
+  
+  .vw-p-#{$marginValue} {
+    padding: mvw(#{$marginValue});
+  }
+
+  .vw-pl-#{$marginValue} {
+    padding-left: mvw(#{$marginValue});
+  }
+
+  .vw-pr-#{$marginValue} {
+    padding-right: mvw(#{$marginValue});
+  }
+
+  .vw-pt-#{$marginValue} {
+    padding-top: mvw(#{$marginValue});
+  }
+
+  .vw-pb-#{$marginValue} {
+    padding-bottom: mvw(#{$marginValue});
+  }
+
+  .vw-px-#{$marginValue} {
+    padding-inline: mvw(#{$marginValue});
+  }
+
+  .vw-py-#{$marginValue} {
+    padding-block: mvw(#{$marginValue});
+  }
+
+  .vw-gap-#{$marginValue} {
+    gap: mvw(#{$marginValue});
+  }
+
+  .vw-t-#{$marginValue} {
+    top: mvw(#{$marginValue});
+  }
+
+  .vw-l-#{$marginValue} {
+    left: mvw(#{$marginValue});
+  }
+
+  .vw-r-#{$marginValue} {
+    right: mvw(#{$marginValue});
+  }
+
+  .vw-b-#{$marginValue} {
+    bottom: mvw(#{$marginValue});
+  }
+}

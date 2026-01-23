@@ -1,0 +1,39 @@
+@use "sass:math";
+
+@mixin hideScrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  -ms-overflow-style: none;
+  overflow: -moz-scrollbars-none;
+
+  &::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+  }
+}
+
+@function mvw($x) {
+  @return calc(($x / 375) * 100vw);
+}
+
+
+$breakPoint: (
+  'web': 710,
+  'mobile': 709
+);
+
+@mixin media($device) {
+  $size: map-get($breakPoint, $device);
+
+  @if $device == 'web' {
+    @media screen and (min-width: #{$size}px) {
+      @content;
+    }
+  } @else if $device == 'mobile' {
+    @media screen and (max-width: #{$size}px) {
+      @content;
+    }
+  } @else {
+    @warn "unknow device: #{$device}";
+  }
+}
