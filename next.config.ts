@@ -5,7 +5,8 @@ const nextConfig: NextConfig = {
   sassOptions: {
     silenceDeprecations: ['import','legacy-js-api'],  // 静音 @import 警告
   },
-  output: "export",
+  // 只在生产构建时使用静态导出，开发模式保持正常 HMR
+  ...(process.env.NEXT_PUBLIC_IS_DEV === 'true' ? {} : { output: "export" }),
   reactStrictMode: false,
   images: {
     remotePatterns: [

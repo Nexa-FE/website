@@ -11,7 +11,7 @@ const TextItem = (props: TextItemProps) => {
     <div
       className={classNames(
         'w-fit leading-[24px] flex-shrink-0',
-        'opacity-53 hover:opacity-100 duration-300 cursor-pointer',
+        'opacity-[0.53] hover:opacity-[1] duration-300 cursor-pointer',
       )}
     >
       {children}

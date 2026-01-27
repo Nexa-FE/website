@@ -2,10 +2,15 @@
 
 import HomeShowreel from "@/views/Home/Showreel";
 import HomeSidebar from "@/views/Home/Sidebar";
+import classNames from "classnames";
 
 export default function Home() {
   return (
-    <div className="h-screen w-screen p-[24px] flex gap-[20px] overflow-hidden page-init-animation">
+    <div className={classNames(
+      "h-screen w-screen page-init-animation",
+      'web-large:flex web-large:gap-[20px] web-large:overflow-hidden',
+      'web-mini-and-mobile:overflow-y-auto web-mini-and-mobile:hide-scrollbar',
+    )}>
       <HomeSidebar />
       <HomeShowreel />
     </div>

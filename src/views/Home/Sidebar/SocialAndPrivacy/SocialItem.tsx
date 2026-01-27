@@ -13,7 +13,7 @@ const SocialItem = (props: SocialItemProps) => {
     <Link
       className={classNames(
         'w-[24px] h-[24px] flex-row-center flex-shrink-0',
-        'opacity-53 hover:opacity-100 duration-300 cursor-pointer',
+        'opacity-[0.53] hover:opacity-[1] duration-300 cursor-pointer',
       )}
       href={href}
       target="_blank"

@@ -7,7 +7,7 @@ import TextItem from './TextItem'
 
 const SocialAndPrivacy = () => {
   return (
-    <div className="flex-row-center gap-[24px]">
+    <div className="web-large:justify-center web-mini:px-[32px] flex items-center gap-[24px]">
       <SocialItem href='https://www.linkedin.com/company/nexaideas'>
         <LinkedInSvg />
       </SocialItem>
