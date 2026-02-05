@@ -1,15 +1,11 @@
 "use client";
 
-import {
-  createContext,
-  ReactNode,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
+import { getBodyScale } from "@/lib";
+import { createContext, ReactNode, useContext, useEffect, useState } from "react";
 
 interface CommonContextType {
   isMobile: boolean;
+  bodyScale: number;
 }
 
 const CommonContext = createContext<CommonContextType | undefined>(undefined);
@@ -22,20 +18,16 @@ export const useCommonContext = () => {
   return context;
 };
 
-interface CommonProviderProps {
-  children: ReactNode;
-}
-
 const Common_BREAKPOINT = 900;
 
-export function CommonProvider({
-  children,
-}: CommonProviderProps) {
+export function CommonProvider({ children } : { children: ReactNode })  {
   const [isMobile, setIsMobile] = useState(false);
+  const [bodyScale, setBodyScale] = useState(() => getBodyScale());
 
   useEffect(() => {
     const handleResize = () => {
       setIsMobile(window.innerWidth <= Common_BREAKPOINT);
+      setBodyScale(getBodyScale());
     };
 
     handleResize();
@@ -45,7 +37,7 @@ export function CommonProvider({
   }, []);
 
   return (
-    <CommonContext.Provider value={{ isMobile }}>
+    <CommonContext.Provider value={{ isMobile, bodyScale }}>
       {children}
     </CommonContext.Provider>
   );

@@ -30,7 +30,7 @@ const HomeShowreelCard = (props: HomeShowreelCardProps) => {
 
   return (
     <div className={classNames(
-      full? 'w-full aspect-[16/9]' : 'flex-1 aspect-[1/1]',
+      full? 'w-full aspect-[4/3]' : 'flex-1 aspect-[2/3]',
       'bg-white/4 rounded-[16px] relative group overflow-hidden',
     )}>
       <div className="border border-solid border-white/10 absolute inset-0 rounded-[inherit] z-[2]" />
@@ -45,7 +45,7 @@ const HomeShowreelCard = (props: HomeShowreelCardProps) => {
       )}
       <div className={classNames(
         "absolute left-0 right-0 bottom-0 px-[20px] pb-[20px]",
-        ' opacity-0 group-hover:opacity-100 duration-300 translate-y-[100%] group-hover:translate-y-0'
+        'opacity-0 group-hover:opacity-100 duration-300 translate-y-[100%] group-hover:translate-y-0'
       )}>
         <div className="text-[32px] leading-[42px]">{name}</div>
         <div className="flex gap-[12px] mt-[12px]">

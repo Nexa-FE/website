@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "../styles/index.scss";
+import Provider from "./provider";
 
 export const metadata: Metadata = {
   title: "Nexaideas",
@@ -9,9 +10,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <head>
-      </head>
-      <body>{children}</body>
+      <head></head>
+      <body>
+        <Provider>{children}</Provider>
+      </body>
     </html>
   );
 }

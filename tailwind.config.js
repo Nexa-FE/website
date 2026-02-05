@@ -10,14 +10,20 @@ const config = {
   theme: {
     extend: {
       screens: {
-        'web-large': { min: '1024.1px' },
-        'web-mini': { min: '800px', max: '1024px' },
+        'mobile': { max: '800px' },
+        'web': { min: '800.1px' },
         'web-mini-and-mobile': { max: '1024px' },
+        'web-mini': { min: '800.1px', max: '1024px' },
         'showreel-card-min': { min: '1120px', max: '1240px'},
+        'web-large': { min: '1024.1px' },
+        'web-xl': { min: '1680.1px' },
+        'web-2xl': { min: '1920px'},
+        'web-3xl': { min: '2100.1px'},
       },
       colors: {
         'white/4': 'rgba(255, 255, 255, 0.04)',
         'white/6': 'rgba(255, 255, 255, 0.06)',
+        'white/8':  'rgba(255, 255, 255, 0.08)',
       },
     },
   },

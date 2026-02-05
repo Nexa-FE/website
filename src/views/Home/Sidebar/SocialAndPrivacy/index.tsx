@@ -1,28 +1,33 @@
-import LinkedInSvg from '@/assets/images/social/linkedIn.svg'
-import TwitterSvg from '@/assets/images/social/twitter.svg'
-import DribbbleSvg from '@/assets/images/social/dribbble.svg'
-import BehanceSvg from '@/assets/images/social/behance.svg'
-import SocialItem from './SocialItem'
-import TextItem from './TextItem'
+import Button from '@/components/Button'
+import { useCommonContext } from '@/context/useCommonContext'
+import SocialAndPrivacyWeb from './Web'
+import { useModalContext } from '@/context/useModalContext'
+import { useRef } from 'react'
+import useClickOutSide from '@/hooks/useClickOutSide'
 
 const SocialAndPrivacy = () => {
+  const { isMobile } = useCommonContext();
+  const { isShowSocialAndPrivacyModal, setIsShowSocialAndPrivacyModal } = useModalContext();
+  const ref = useRef<HTMLDivElement>(null);
+  
+  useClickOutSide(ref, () => {
+    setIsShowSocialAndPrivacyModal(false);
+  });
+  const onShowSocialAndPrivacyModal = () => {
+    setIsShowSocialAndPrivacyModal(!isShowSocialAndPrivacyModal);
+  }
+
   return (
-    <div className="web-large:justify-center web-mini:px-[32px] flex items-center gap-[24px]">
-      <SocialItem href='https://www.linkedin.com/company/nexaideas'>
-        <LinkedInSvg />
-      </SocialItem>
-      <SocialItem href='https://x.com/Nexaideas'>
-        <TwitterSvg />
-      </SocialItem>
-      <SocialItem href='https://dribbble.com/Nexaideas'>
-        <DribbbleSvg />
-      </SocialItem>
-      <SocialItem href='https://www.behance.net/nexaideascs'>
-        <BehanceSvg />
-      </SocialItem>
-      <TextItem>About Us</TextItem>
-      <TextItem>Privacy</TextItem>
-      <TextItem>FAQ</TextItem>
+    <div
+      ref={ref}
+      className='relative'
+    >
+      <Button type="secondary" onClick={onShowSocialAndPrivacyModal}>About</Button>
+      {isMobile ? (
+        <div>123</div>
+      ) : (
+        <SocialAndPrivacyWeb />
+      )}
     </div>
   )
 }

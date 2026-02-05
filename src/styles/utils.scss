@@ -1,14 +1,15 @@
 @use "sass:math";
+@use "sass:map";
 
 @mixin hideScrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
+  scrollbar-width: none;
   -ms-overflow-style: none;
-  overflow: -moz-scrollbars-none;
 
   &::-webkit-scrollbar {
+    display: none;
     width: 0;
     height: 0;
+    background: transparent;
   }
 }
 
@@ -18,12 +19,12 @@
 
 
 $breakPoint: (
-  'web': 710,
-  'mobile': 709
+  'web': 800.1,
+  'mobile': 800
 );
 
 @mixin media($device) {
-  $size: map-get($breakPoint, $device);
+  $size: map.get($breakPoint, $device);
 
   @if $device == 'web' {
     @media screen and (min-width: #{$size}px) {

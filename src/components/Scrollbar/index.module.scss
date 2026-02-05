@@ -1,0 +1,17 @@
+@import '@/styles/utils';
+
+.scrollbars {
+  /* Firefox (标准属性) */
+  scrollbar-width: thin;
+  scrollbar-color: #ccc transparent;
+
+  /* Chrome, Safari, Edge */
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 10px;
+  }
+}

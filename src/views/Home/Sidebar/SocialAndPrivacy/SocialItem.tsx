@@ -1,13 +1,41 @@
 import classNames from "classnames";
 import Link from "next/link";
+import { useMemo } from "react";
+import LinkedInSvg from '@/assets/images/social/linkedIn.svg'
+import TwitterSvg from '@/assets/images/social/twitter.svg'
+import DribbbleSvg from '@/assets/images/social/dribbble.svg'
+import BehanceSvg from '@/assets/images/social/behance.svg'
 
 interface SocialItemProps {
-  children: React.ReactNode;
-  href: string;
+  type: 'linkedIn' | 'twitter' | 'dribbble' | 'behance';
+}
+
+const SocialLink = {
+  linkedIn: 'https://www.linkedin.com/company/nexaideas',
+  twitter: 'https://x.com/Nexaideas',
+  dribbble: 'https://dribbble.com/Nexaideas',
+  behance: 'https://www.behance.net/nexaideascs',
 }
 
 const SocialItem = (props: SocialItemProps) => {
-  const { children, href } = props;
+  const { type } = props;
+
+  const href = useMemo(() => {
+    return SocialLink[type];
+  }, [type]);
+
+  const SocialIcon = useMemo(() => {
+    switch (type) {
+      case 'linkedIn':
+        return <LinkedInSvg />;
+      case 'twitter':
+        return <TwitterSvg />;
+      case 'dribbble':
+        return <DribbbleSvg />;
+      case 'behance':
+        return <BehanceSvg />;
+    }
+  }, [type]);
 
   return (
     <Link
@@ -18,7 +46,7 @@ const SocialItem = (props: SocialItemProps) => {
       href={href}
       target="_blank"
     >
-      {children}
+      { SocialIcon }
     </Link>
   )
 }

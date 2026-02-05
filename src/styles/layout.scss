@@ -1,77 +1,79 @@
 @import './utils.scss';
 
-$marginArr: 8;
+$marginArr: 10, 14, 20, 24, 140;
 
 @each $marginValue in $marginArr {
-  .vw-ml-#{$marginValue} {
-    margin-left: mvw(#{$marginValue});
-  }
+  @include media('mobile') {
+    .mobile\:vw-ml-#{$marginValue} {
+      margin-left: mvw(#{$marginValue});
+    }
 
-  .vw-mr-#{$marginValue} {
-    margin-right: mvw(#{$marginValue});
-  }
+    .mobile\:vw-mr-#{$marginValue} {
+      margin-right: mvw(#{$marginValue});
+    }
 
-  .vw-mt-#{$marginValue} {
-    margin-top: mvw(#{$marginValue});
-  }
+    .mobile\:vw-mt-#{$marginValue} {
+      margin-top: mvw(#{$marginValue});
+    }
 
-  .vw-mb-#{$marginValue} {
-    margin-bottom: mvw(#{$marginValue});
-  }
+    .mobile\:vw-mb-#{$marginValue} {
+      margin-bottom: mvw(#{$marginValue});
+    }
 
-  .vw-mx-#{$marginValue} {
-    margin-inline: mvw(#{$marginValue});
-  }
+    .mobile\:vw-mx-#{$marginValue} {
+      margin-inline: mvw(#{$marginValue});
+    }
 
-  .vw-my-#{$marginValue} {
-    margin-block: mvw(#{$marginValue});
-  }
-  
-  .vw-p-#{$marginValue} {
-    padding: mvw(#{$marginValue});
-  }
+    .mobile\:vw-my-#{$marginValue} {
+      margin-block: mvw(#{$marginValue});
+    }
+    
+    .mobile\:vw-p-#{$marginValue} {
+      padding: mvw(#{$marginValue});
+    }
 
-  .vw-pl-#{$marginValue} {
-    padding-left: mvw(#{$marginValue});
-  }
+    .mobile\:vw-pl-#{$marginValue} {
+      padding-left: mvw(#{$marginValue});
+    }
 
-  .vw-pr-#{$marginValue} {
-    padding-right: mvw(#{$marginValue});
-  }
+    .mobile\:vw-pr-#{$marginValue} {
+      padding-right: mvw(#{$marginValue});
+    }
 
-  .vw-pt-#{$marginValue} {
-    padding-top: mvw(#{$marginValue});
-  }
+    .mobile\:vw-pt-#{$marginValue} {
+      padding-top: mvw(#{$marginValue});
+    }
 
-  .vw-pb-#{$marginValue} {
-    padding-bottom: mvw(#{$marginValue});
-  }
+    .mobile\:vw-pb-#{$marginValue} {
+      padding-bottom: mvw(#{$marginValue});
+    }
 
-  .vw-px-#{$marginValue} {
-    padding-inline: mvw(#{$marginValue});
-  }
+    .mobile\:vw-px-#{$marginValue} {
+      padding-inline: mvw(#{$marginValue});
+    }
 
-  .vw-py-#{$marginValue} {
-    padding-block: mvw(#{$marginValue});
-  }
+    .mobile\:vw-py-#{$marginValue} {
+      padding-block: mvw(#{$marginValue});
+    }
 
-  .vw-gap-#{$marginValue} {
-    gap: mvw(#{$marginValue});
-  }
+    .mobile\:vw-gap-#{$marginValue} {
+      gap: mvw(#{$marginValue});
+    }
 
-  .vw-t-#{$marginValue} {
-    top: mvw(#{$marginValue});
-  }
+    .mobile\:vw-t-#{$marginValue} {
+      top: mvw(#{$marginValue});
+    }
 
-  .vw-l-#{$marginValue} {
-    left: mvw(#{$marginValue});
-  }
+    .mobile\:vw-l-#{$marginValue} {
+      left: mvw(#{$marginValue});
+    }
 
-  .vw-r-#{$marginValue} {
-    right: mvw(#{$marginValue});
-  }
+    .mobile\:vw-r-#{$marginValue} {
+      right: mvw(#{$marginValue});
+    }
 
-  .vw-b-#{$marginValue} {
-    bottom: mvw(#{$marginValue});
+    .mobile\:vw-b-#{$marginValue} {
+      bottom: mvw(#{$marginValue});
+    }
   }
 }
