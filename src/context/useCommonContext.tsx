@@ -18,7 +18,7 @@ export const useCommonContext = () => {
   return context;
 };
 
-const Common_BREAKPOINT = 900;
+const Common_BREAKPOINT = 800;
 
 export function CommonProvider({ children } : { children: ReactNode })  {
   const [isMobile, setIsMobile] = useState(false);

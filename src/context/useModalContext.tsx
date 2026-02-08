@@ -6,8 +6,6 @@ import { createContext, ReactNode, useContext, useEffect, useState } from "react
 interface ModalContextType {
   isShowAboutUsModal: boolean;
   setIsShowAboutUsModal: (isShowAboutUsModal: boolean) => void;
-  isShowSocialAndPrivacyModal: boolean;
-  setIsShowSocialAndPrivacyModal: (isShowSocialAndPrivacyModal: boolean) => void;
 }
 
 const ModalContext = createContext<ModalContextType | undefined>(undefined);
@@ -21,12 +19,10 @@ export const useModalContext = () => {
 };
 
 export function ModalProvider({ children } : { children: ReactNode }) {
-  const [isShowSocialAndPrivacyModal, setIsShowSocialAndPrivacyModal] = useState(false);
   const [isShowAboutUsModal, setIsShowAboutUsModal] = useState(false);
 
-
   return (
-    <ModalContext.Provider value={{ isShowAboutUsModal, setIsShowAboutUsModal, isShowSocialAndPrivacyModal, setIsShowSocialAndPrivacyModal }}>
+    <ModalContext.Provider value={{ isShowAboutUsModal, setIsShowAboutUsModal }}>
       <AboutUsModal />
       {children}
     </ModalContext.Provider>

@@ -10,74 +10,45 @@ import ListaDAOImage from '@/assets/images/client/ListaDAO.png'
 import DoubleImage from '@/assets/images/client/Double.png'
 import ZOImage from '@/assets/images/client/ZO.png'
 import FabricFoundationImage from '@/assets/images/client/FabricFoundation.png'
-
-const clients = [
-  {
-    name: 'OpenMind',
-    image: OpenMindImage,
-    width: 133,
-  },
-  {
-    name: 'NAVI',
-    image: NAVIImage,
-    width: 115,
-  },
-  {
-    name: 'RateX',
-    image: RateXImage,
-    width: 109,
-  },
-  {
-    name: 'Gradient',
-    image: GradientImage,
-    width: 137,
-  },
-  {
-    name: 'HiIoT',
-    image: HiIoTImage,
-    width: 98,
-  },
-  {
-    name: 'Paneco',
-    image: PanecoImage,
-    width: 147,
-  },
-  {
-    name: 'Redacted',
-    image: RedactedImage,
-    width: 149,
-  },
-  {
-    name: 'Spaceagri',
-    image: SpaceagriImage,
-    width: 121,
-  },
-  {
-    name: 'ListaDAO',
-    image: ListaDAOImage,
-    width: 149,
-  },
-  {
-    name: 'Double',
-    image: DoubleImage,
-    width: 138,
-  },
-  {
-    name: 'ZO',
-    image: ZOImage,
-    width: 87,
-  },
-  {
-    name: 'FabricFoundation',
-    image: FabricFoundationImage,
-    width: 110,
-  },
-];
+import { StaticImageData } from 'next/image'
 
 export interface ClientItemType {
-  name: string;
-  image: string;
-  width: number;
+  name: string
+  image: StaticImageData
+  width: number
+  mobileWidth: string
 }
 
-export default clients;
+interface ClientItemInput {
+  name: string
+  image: StaticImageData
+  width: number
+}
+
+const getMobileWidth = (width: number) => `${(width / 1.5 / 375) * 100}vw`
+
+function createClient(input: ClientItemInput): ClientItemType {
+  return {
+    ...input,
+    mobileWidth: getMobileWidth(input.width),
+  }
+}
+
+const rawClients: ClientItemInput[] = [
+  { name: 'OpenMind', image: OpenMindImage, width: 133 },
+  { name: 'NAVI', image: NAVIImage, width: 115 },
+  { name: 'RateX', image: RateXImage, width: 109 },
+  { name: 'Gradient', image: GradientImage, width: 137 },
+  { name: 'HiIoT', image: HiIoTImage, width: 98 },
+  { name: 'Paneco', image: PanecoImage, width: 147 },
+  { name: 'Redacted', image: RedactedImage, width: 149 },
+  { name: 'Spaceagri', image: SpaceagriImage, width: 121 },
+  { name: 'ListaDAO', image: ListaDAOImage, width: 149 },
+  { name: 'Double', image: DoubleImage, width: 138 },
+  { name: 'ZO', image: ZOImage, width: 87 },
+  { name: 'FabricFoundation', image: FabricFoundationImage, width: 110 },
+]
+
+const clients: ClientItemType[] = rawClients.map(createClient)
+
+export default clients

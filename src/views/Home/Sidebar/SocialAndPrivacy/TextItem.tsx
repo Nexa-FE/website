@@ -1,3 +1,4 @@
+import { useCommonContext } from "@/context/useCommonContext";
 import classNames from "classnames";
 
 interface TextItemProps {
@@ -7,12 +8,15 @@ interface TextItemProps {
 
 const TextItem = (props: TextItemProps) => {
   const { children, onClick } = props;
+  const { isMobile } = useCommonContext();
 
   return (
     <div
       className={classNames(
-        'w-fit leading-[24px] flex-shrink-0',
-        'opacity-[0.53] hover:opacity-[1] duration-300 cursor-pointer',
+        'web:leading-[40px] web:px-[14px]',
+        'mobile:vw-leading-56 mobile:vw-text-20 mobile:text-center',
+        'opacity-[0.6] hover:opacity-[1] duration-300 cursor-pointer',
+        isMobile && 'font-alexandria'
       )}
       onClick={onClick}
     >

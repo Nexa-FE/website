@@ -10,7 +10,7 @@ $borderSizeArr: 1;
   }
 }
 
-$radiusArr: 4;
+$radiusArr: 4, 100;
 
 @each $radius in $radiusArr {
   @include media('mobile') {

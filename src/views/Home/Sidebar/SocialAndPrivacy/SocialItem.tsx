@@ -8,6 +8,7 @@ import BehanceSvg from '@/assets/images/social/behance.svg'
 
 interface SocialItemProps {
   type: 'linkedIn' | 'twitter' | 'dribbble' | 'behance';
+  onClick?: () => void;
 }
 
 const SocialLink = {
@@ -18,7 +19,7 @@ const SocialLink = {
 }
 
 const SocialItem = (props: SocialItemProps) => {
-  const { type } = props;
+  const { type, onClick } = props;
 
   const href = useMemo(() => {
     return SocialLink[type];
@@ -40,11 +41,13 @@ const SocialItem = (props: SocialItemProps) => {
   return (
     <Link
       className={classNames(
-        'w-[24px] h-[24px] flex-row-center flex-shrink-0',
+        'web:w-[24px] web:h-[24px] flex-row-center flex-shrink-0',
+        'mobile:vw-w-24 mobile:vw-h-24',
         'opacity-[0.53] hover:opacity-[1] duration-300 cursor-pointer',
       )}
       href={href}
       target="_blank"
+      onClick={onClick}
     >
       { SocialIcon }
     </Link>

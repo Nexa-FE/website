@@ -17,7 +17,7 @@ export interface PopupFullProps extends PopupProps {
 }
 
 const Popup = (props: PopupFullProps) => {
-  const { visible, setVisible, children, title, fitContent, disabledClose, disabledMaskClose, full, rightChildren, zIndex = 999 } = props
+  const { visible, setVisible, children, title, fitContent, full, rightChildren, zIndex = 999 } = props
   const [isShow, setIsShow] = useState(visible)
   const scrollRef = useRef<ScrollRef>(null)
 
@@ -28,9 +28,6 @@ const Popup = (props: PopupFullProps) => {
   }, [visible])
 
   const onHide = () => {
-    if (disabledMaskClose) {
-      return
-    }
     setIsShow(false)
     scrollRef.current?.scrollToTop()
     setTimeout(() => {

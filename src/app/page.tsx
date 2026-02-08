@@ -1,19 +1,27 @@
 "use client";
 
+import useInViewport from "@/hooks/useInViewport";
 import HomeHeader from "@/views/Home/Header";
 import HomeShowreel from "@/views/Home/Showreel";
 import HomeSidebar from "@/views/Home/Sidebar";
 import classNames from "classnames";
+import { useRef } from "react";
 
 export default function Home() {
+  const sloganRef = useRef<HTMLDivElement>(null);
+  const isButtonInViewport = useInViewport({
+    ref: sloganRef,
+    threshold: 0.1,
+  });
+
   return (
     <div className={classNames(
       "w-full h-full page-init-animation",
       'web-large:flex web-large:gap-[20px] web-large:overflow-hidden',
-      'web-mini-and-mobile:overflow-y-auto web-mini-and-mobile:hide-scrollbar',
+      'web-mini-and-mobile:overflow-y-auto hide-scrollbar',
     )}>
-      <HomeHeader />
-      <HomeSidebar />
+      <HomeHeader isButtonInViewport={isButtonInViewport} />
+      <HomeSidebar ref={sloganRef} />
       <HomeShowreel />
     </div>
   );

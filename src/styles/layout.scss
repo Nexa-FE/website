@@ -1,6 +1,6 @@
 @import './utils.scss';
 
-$marginArr: 10, 14, 20, 24, 140;
+$marginArr: 8, 10, 14, 16, 20, 24, 32, 40, 72, 120, 140;
 
 @each $marginValue in $marginArr {
   @include media('mobile') {

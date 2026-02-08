@@ -1,10 +1,10 @@
 @import './utils.scss';
 
-$sizeArr: 12, 32;
+$sizeArr: 12, 24, 32;
 
-$wArr: 148;
+$wArr: 56, 148;
 
-$hArr: 60;
+$hArr: 1, 48, 60;
 
 
 @each $size in $sizeArr {

@@ -14,21 +14,25 @@ interface ButtonProps {
 }
 
 const Button = forwardRef<HTMLDivElement, ButtonProps>((props, ref) => {
-  const { children, onClick, className, disabled, loading, type = 'primary', size, variant, block = false } = props;
+  const { children, onClick, className, disabled, loading, type = 'primary', size = 'medium', variant, block = false } = props;
 
   return (
     <div
       ref={ref}
       className={classNames(
         className,
-        'flex-row-center rounded-[100px]',
-        type === 'tertiary'? 'h-[32px]' : 'h-[48px]',
+        'flex-row-center web:rounded-[100px] mobile:vw-rounded-100',
         block ? 'w-full' : 'w-fit',
-        'text-[16px] font-[600]',
+        'font-[600]',
         disabled? 'cursor-not-allowed' : 'cursor-pointer duration-300',
         {
+          'web:h-[48px] mobile:vw-h-48': type !== 'tertiary' && size === 'medium',
+          'web:h-[32px] mobile:vw-h-32': type === 'tertiary' || size === 'small',
+          'web:text-[16px] mobile:vw-text-16': size === 'medium',
+          'web:text-[12px] mobile:vw-text-12': size === 'small',
           'text-[black]': type === 'primary',
-          'px-[32px]': type === 'primary',
+          'web:px-[32px] mobile:vw-px-24': type === 'primary' && size === 'medium',
+          'web:px-[20px] mobile:vw-px-20': type === 'primary' && size === 'small',
           'bg-white hover:bg-[#E1E1E1]': type === 'primary' && !disabled,
           'bg-white/40': type === 'primary' && disabled,
           'text-white/80 border-solid border-white/20': type === 'secondary',
