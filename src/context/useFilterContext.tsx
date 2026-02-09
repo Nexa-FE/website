@@ -9,6 +9,7 @@ interface FilterContextType {
   setTags: (tags: string[]) => void;
   list: ShowreelCardProps[];
   displayTags: FilterTagItemType[];
+  allTags: FilterTagItemType[];
 }
 
 const FilterContext = createContext<FilterContextType | undefined>(undefined);
@@ -100,7 +101,7 @@ export function FilterProvider({ children } : { children: ReactNode })  {
   }, [allTags, tags, showreels]);
 
   return (
-    <FilterContext.Provider value={{ tags, setTags: updateTags, list, displayTags }}>
+    <FilterContext.Provider value={{ tags, setTags: updateTags, list, displayTags, allTags }}>
       {children}
     </FilterContext.Provider>
   );

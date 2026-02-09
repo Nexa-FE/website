@@ -9,13 +9,13 @@ const FilterSidebar = () => {
     <div className={classNames(
       'web-large:w-[510px] web-large:h-full web-large:overflow-y-auto hide-scrollbar',
       'web-mini-and-mobile:w-full',
-      'web-mini:pr-[24px]',
+      'web-mini:pr-[24px] web-mini:pt-[48px]',
       'web:py-[24px] web:pl-[24px]',
-      'mobile:vw-pt-120',
+      'mobile:vw-pt-28',
     )}>
       <div className={classNames(
         'web-large:h-full web-large:gap-[56px] flex-col web-large:p-[16px]',
-        'web-mini:pt-[32px] web-mini:pb-[24px]'
+        'web-mini:pt-[84px] web-mini:pb-[0px] web-mini-and-mobile:hidden'
       )}>
         <div className='flex-row-center-between'>
           <Link href="/">

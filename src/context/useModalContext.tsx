@@ -1,7 +1,7 @@
 "use client";
 
 import AboutUsModal from "@/Modals/AboutUsModal";
-import { createContext, ReactNode, useContext, useEffect, useState } from "react";
+import { createContext, ReactNode, useContext, useState } from "react";
 
 interface ModalContextType {
   isShowAboutUsModal: boolean;

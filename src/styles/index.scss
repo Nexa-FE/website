@@ -61,6 +61,12 @@ img {
   }
 }
 
+.stroke-currentColor {
+  path {
+    stroke: currentColor;
+  }
+}
+
 @media screen and (min-width: 1620.1px) and (max-width: 2100px) {
   body{
     width: calc(100vw / 1.3); 

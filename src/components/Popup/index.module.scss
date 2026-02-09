@@ -29,9 +29,6 @@
 .modalMain {
   transform: translateY(20%);
   transition: transform .5s ease-in-out, opacity 0.5s ease-in-out;
-  
-  &:not(.full) {
-    border-top-left-radius: mvw(20);
-    border-top-right-radius: mvw(20);
-  }
+  border-top-left-radius: mvw(20);
+  border-top-right-radius: mvw(20);
 }
