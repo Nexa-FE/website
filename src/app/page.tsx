@@ -1,8 +1,9 @@
 "use client";
 
+import Showreel from "@/components/Showreel";
+import { showreels } from "@/constants/showreel";
 import useInViewport from "@/hooks/useInViewport";
 import HomeHeader from "@/views/Home/Header";
-import HomeShowreel from "@/views/Home/Showreel";
 import HomeSidebar from "@/views/Home/Sidebar";
 import classNames from "classnames";
 import { useRef } from "react";
@@ -22,7 +23,7 @@ export default function Home() {
     )}>
       <HomeHeader isButtonInViewport={isButtonInViewport} />
       <HomeSidebar ref={sloganRef} />
-      <HomeShowreel />
+      <Showreel showreels={showreels} />
     </div>
   );
 }

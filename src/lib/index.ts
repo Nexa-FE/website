@@ -15,3 +15,7 @@ export const getBodyScale = () => {
 
   return x
 }
+
+export const mvw = (px: number) => {
+  return `${px / 375 * 100}vw`
+}

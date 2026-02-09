@@ -7,27 +7,27 @@ interface ButtonProps {
   className?: string;
   disabled?: boolean;
   loading?: boolean;
-  type?: 'primary' | 'secondary' | 'tertiary';
+  type?: 'primary' | 'secondary';
   size?: 'small' | 'medium' | 'large';
   variant?: 'contained' | 'outlined' | 'text';
   block?: boolean;
+  icon?: React.ReactNode;
 }
 
 const Button = forwardRef<HTMLDivElement, ButtonProps>((props, ref) => {
-  const { children, onClick, className, disabled, loading, type = 'primary', size = 'medium', variant, block = false } = props;
+  const { children, onClick, className, disabled, type = 'primary', size = 'medium', icon, block = false } = props;
 
   return (
     <div
       ref={ref}
       className={classNames(
         className,
-        'flex-row-center web:rounded-[100px] mobile:vw-rounded-100',
+        'flex-row-center web:rounded-[100px] mobile:vw-rounded-100 web:gap-[4px] mobile:vw-gap-4 group',
         block ? 'w-full' : 'w-fit',
         'font-[600]',
         disabled? 'cursor-not-allowed' : 'cursor-pointer duration-300',
         {
-          'web:h-[48px] mobile:vw-h-48': type !== 'tertiary' && size === 'medium',
-          'web:h-[32px] mobile:vw-h-32': type === 'tertiary' || size === 'small',
+          'web:h-[48px] mobile:vw-h-48': size === 'medium',
           'web:text-[16px] mobile:vw-text-16': size === 'medium',
           'web:text-[12px] mobile:vw-text-12': size === 'small',
           'text-[black]': type === 'primary',
@@ -42,6 +42,11 @@ const Button = forwardRef<HTMLDivElement, ButtonProps>((props, ref) => {
       )}
       onClick={onClick}
     >
+      {icon && (
+        <span className="web:w-[20px] web:h-[20px] opacity-60 group-hover:opacity-100 transition-opacity duration-300">
+          {icon}
+        </span>
+      )}
       {children}
     </div>
   )
