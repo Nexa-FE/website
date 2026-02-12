@@ -28,7 +28,7 @@ const PrivacyModal = () => {
           <p>Built on trust. Secured by integrity</p>
         </header>
       </div>
-      <Scrollbar ref={scrollRef} className="max-h-[60vh] mobile:vw-px-24 mobile:pb-[24px]">
+      <Scrollbar ref={scrollRef} className="mobile:max-h-[60dvh] mobile:vw-px-24 mobile:pb-[24px]">
         <div
           className={Styles.text}
           dangerouslySetInnerHTML={{ __html: PrivacyContent }}

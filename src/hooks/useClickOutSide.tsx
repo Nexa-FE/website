@@ -10,7 +10,7 @@ import { RefObject, useEffect } from 'react';
 const useClickOutSide = (ref: RefObject<HTMLElement>, handler: () => void) => {
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (ref.current && !ref.current.contains(event.target as Node)) {
+      if (ref.current && !ref.current.contains(event.target as Node) && event.button === 0) {
         handler();
       }
     };
