@@ -22,13 +22,11 @@ const PrivacyModal = () => {
       setVisible={setIsShowPrivacyPolicyModal}
       fitContent
     >
-      <div className={Styles.text}>
-        <header className="mobile:vw-px-24">
-          <h1>Privacy Policy</h1>
-          <p>Built on trust. Secured by integrity</p>
-        </header>
-      </div>
-      <Scrollbar ref={scrollRef} className="mobile:max-h-[60dvh] mobile:vw-px-24 mobile:pb-[24px]">
+      <header className="mobile:vw-px-24 flex-col web:gap-[8px] web:pb-[40px] mobile:vw-gap-8 mobile:vw-pb-20">
+        <div className="web:text-[32px] web:font-medium text-white leading-[100%] font-alexandria mobile:vw-text-24">Privacy Policy</div>
+        <div className="web:text-[16px] web:font-normal text-white/60 leading-[150%] mobile:vw-text-14">Built on trust. Secured by integrity</div>
+      </header>
+      <Scrollbar ref={scrollRef} className="mobile:max-h-[60dvh] mobile:vw-px-24 mobile:vw-pb-24">
         <div
           className={Styles.text}
           dangerouslySetInnerHTML={{ __html: PrivacyContent }}

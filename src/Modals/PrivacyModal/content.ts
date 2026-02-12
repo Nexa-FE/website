@@ -45,13 +45,13 @@ export const PrivacyContent = `
       <li>Correction: You have the right to request that we correct any information you believe is inaccurate.</li>
       <li>Deletion: You have the right to request that we erase your personal data ("Right to be Forgotten").</li>
     </ul>
-    <div>To exercise these rights, please contact us at  [<span>Hi@nexideas.com</span>].</div>
+    <div>To exercise these rights, please contact us at [<a href="mailto:Hi@nexideas.com" target="_blank">Hi@nexideas.com</a>].</div>
   </section>
   <section>
     <h2>7.Contact Us</h2>
     <div>If you have any questions about this Privacy Policy, please contact us:</div>
     <ul>
-      <li>Email:  [<span>Hi@nexideas.com</span>].</li>
+      <li>Email: [<a href="mailto:Hi@nexideas.com" target="_blank">Hi@nexideas.com</a>].</li>
     </ul>
   </section>
 </main>
