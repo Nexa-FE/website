@@ -65,8 +65,7 @@ export default function GetInTouchStep1() {
                   formData.services?.includes(item)
                     ? "web:px-[32px] mobile:vw-px-32 web:py-[14px] mobile:vw-py-14 border-white/60 text-white mobile:vw-border-2 web:border-2 "
                     : "web:px-[33px] mobile:vw-px-33 web:py-[15px] mobile:vw-py-15 border-white/30 text-white/40 mobile:vw-border-1 web:border-[1px]",
-                )}
-              >
+                )}>
                 {item}
               </button>
             ))}
@@ -87,14 +86,13 @@ export default function GetInTouchStep1() {
                   "transition-colors duration-200",
                   "web:border-b-[1px] mobile:vw-border-b-1",
                   !hasValue(formData.otherService) && "border-white/60",
-                )}
-              />
+                )}/>
             </div>
           )}
         </div>
         {/* Options */}
         {!isOtherSelected && (
-          <div className="animate-fade-in">
+          <div>
             <label className="block text-white/60  web:text-[16px] mobile:vw-text-16 font-[500] web:mb-[16px] mobile:vw-mb-16">
               Options
             </label>
@@ -116,20 +114,15 @@ export default function GetInTouchStep1() {
             </div>
           </div>
         )}
-
-        {/* Need Development */}
-
         <label
           htmlFor="need-dev"
-          className="flex items-center web:gap-[8px] mobile:vw-gap-6 cursor-pointer select-none"
-        >
+          className="flex items-center web:gap-[8px] mobile:vw-gap-6 cursor-pointer select-none">
           <input
             type="checkbox"
             id="need-dev"
             checked={formData.needDevelopment ?? false}
             onChange={(e) => updateForm({ needDevelopment: e.target.checked })}
-            className="sr-only"
-          />
+            className="sr-only"/>
           <span className="web:w-[24px] mobile:vw-w-24 web:h-[24px] mobile:vw-h-24 flex items-center justify-center">
             {formData.needDevelopment ? (
               <CheckboxCheckedSvg className="w-full h-full" />

@@ -33,6 +33,8 @@ export type FormData = {
 const GetInTouchModal = () => {
   const { isShowGetInTouchModal, setIsShowGetInTouchModal, formData, setFormData } = useModalContext();
   const [currentStep, setCurrentStep] = useState(1);
+  const [direction, setDirection] = useState<"forward" | "backward">("forward");
+
 
   const totalSteps = stepComponents.length;
   const isFirst = currentStep === 1;
@@ -61,6 +63,10 @@ const GetInTouchModal = () => {
 
   const goNext = () => {
     if (!canGoNext()) return;
+    setDirection("forward");
+    console.log("direction", direction);
+    console.log(1);
+    
     if (currentStep < totalSteps) {
       setCurrentStep((prev) => prev + 1);
     } else {
@@ -82,6 +88,7 @@ const GetInTouchModal = () => {
   };
 
   const goBack = () => {
+    setDirection("backward");
     if (currentStep > 1) setCurrentStep((prev) => prev - 1);
   };
 
@@ -91,7 +98,11 @@ const GetInTouchModal = () => {
       setVisible={setIsShowGetInTouchModal}
       width={560}
       fitContent>
-      <div className="flex flex-col min-h-[400px]  mobile:vw-px-24 mobile:vw-pt-20 mobile:vw-pb-32">
+      <div className={classNames(
+        "flex flex-col min-h-[400px]  mobile:vw-px-24 mobile:vw-pt-20 mobile:vw-pb-32",
+        "step-transition",
+        direction === "forward" ? "step-forward" : "step-backward",
+      )}>
         <div className="relative">
           <span
             className={classNames(
