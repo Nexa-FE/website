@@ -1,10 +1,8 @@
 import { ReactNode, UIEventHandler, useRef, useImperativeHandle, forwardRef } from "react";
-
 import styles from './index.module.scss'
 import classNames from "classnames";
 
 interface Props {
-  autoHide?: boolean;
   children: ReactNode;
   className?: string;
   onScroll?: UIEventHandler;
@@ -19,7 +17,7 @@ export interface ScrollRef {
  * @description common config
  */
 const Scrollbar = forwardRef((props: Props, ref) => {
-  const { children, onScroll, autoHide, className } = props;
+  const { children, onScroll, className } = props;
   const scrollbarRef = useRef<HTMLDivElement>(null);
 
   // provide scrollToTop to out components
@@ -41,5 +39,7 @@ const Scrollbar = forwardRef((props: Props, ref) => {
     </div>
   );
 });
+
+Scrollbar.displayName = 'Scrollbar';
 
 export default Scrollbar;

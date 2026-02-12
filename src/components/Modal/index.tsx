@@ -49,7 +49,7 @@ const Modal = (props: ModalFullProps) => {
     <div className={classNames(Styles.modalContainer, 'fixed inset-0 z-[101] flex justify-end', { [Styles.show]: visible && isShow, [Styles.hide]: visible && !isShow })}>
       <div className={classNames(Styles.mask, 'absolute inset-0 bg-black/80 backdrop-blur-[32px]')} />
       <Scrollbar ref={scrollRef} className="h-screen w-full">
-        <div className={classNames(Styles.modalMain, 'w-full min-h-[100%] py-[100px] flex-col-center relative opacity-[0]')}>
+        <div className={classNames(Styles.modalMain, 'w-full py-[100px] flex-col-center relative opacity-[0]')}>
           <div ref={contentRef} className='relative p-[32px] rounded-[16px] bg-[#151515] duration-300' style={{ width: width || 560 }}>
             <div className="absolute right-[-16px] top-0 translate-x-[100%] w-[40px] h-[40px] flex-row-center bg-white/8 rounded-full">
               <div className='w-[20px] h-[20px] cursor-pointer' onClick={onHide}>
