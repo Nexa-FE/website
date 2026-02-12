@@ -60,14 +60,11 @@ const GetInTouchStep3 = () => {
     }
   };
   return (
-    <div className="space-y-10 md:space-y-12">
-      <div className="flex items-center justify-between">
-        <h2 className="font-medium text-white web:text-[32px] web:leading-[40px] mobile:text-[24px] mobile:leading-[32px]">
-          Cooperation Models
-        </h2>
+    <div className="mobile:vw-space-y-20 web:space-y-[32px]">
+      <div className="web:text-[32px] mobile:vw-text-24 web:font-[500] text-white">
+        Cooperation Models
       </div>
-
-      <div className="space-y-6 md:space-y-8 flex flex-col">
+      <div className="mobile:vw-space-y-8 web:space-y-[20px] flex flex-col">
         {modelsOrder.map((modelType) => (
           <CooperationModelCard
             key={modelType}

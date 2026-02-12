@@ -64,29 +64,35 @@ const Popup = (props: PopupFullProps) => {
     <div
       className={classNames(
         Styles.modalContainer,
-        'fixed inset-[0] flex justify-end',
+        "fixed inset-[0] flex justify-end",
         {
           [Styles.show]: visible && isShow,
-          [Styles.hide]: visible && !isShow
-        }
+          [Styles.hide]: visible && !isShow,
+        },
       )}
       style={{ zIndex }}
     >
-      <div className={classNames(Styles.mask, 'absolute inset-[0] bg-black/80 backdrop-blur-[8px]')} onClick={onHide} />
+      <div
+        className={classNames(
+          Styles.mask,
+          "absolute inset-[0] bg-black/80 backdrop-blur-[8px]",
+        )}
+        onClick={onHide}
+      />
       <div
         className={classNames(
           Styles.modalMain,
           {
-            'h-[80%]': !fitContent,
+            "h-[80%]": !fitContent,
           },
-          'w-full bottom-[0] absolute opacity-[0] flex-col'
+          "w-full bottom-[0] absolute opacity-[0] flex-col",
         )}
       >
         <div
           className="flex flex-col flex-1 min-h-0 w-full bg-[#1C1C1C]"
           style={{
             ...(dragOffset > 0 && { transform: `translateY(${dragOffset}px)` }),
-            ...(isDragging && { transition: 'none' }),
+            ...(isDragging && { transition: "none" }),
           }}
         >
           <div
@@ -97,9 +103,11 @@ const Popup = (props: PopupFullProps) => {
           >
             <div className="mobile:vw-h-4 mobile:vw-w-60 mobile:vw-rounded-6 bg-white/20" />
           </div>
-          {fitContent ? children : (
-            <div className='flex-[1] overflow-hidden'>
-              <Scrollbar ref={scrollRef}>
+          {fitContent ? (
+            children
+          ) : (
+            <div className="flex-[1] overflow-hidden ">
+              <Scrollbar ref={scrollRef} >
                 {children}
               </Scrollbar>
             </div>
@@ -107,7 +115,7 @@ const Popup = (props: PopupFullProps) => {
         </div>
       </div>
     </div>
-  )
+  );
 }
 
 export default Popup

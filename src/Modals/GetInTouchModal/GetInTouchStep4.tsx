@@ -4,26 +4,24 @@ import ErrorSvg from "@/assets/images/common/ErrorSvg.svg"
 
 const GetInTouchStep4 = () => {
   const { formData, updateForm } = useModalContext();
- const handleChange = (field: "name" | "email" | "telegram", value: string) => {
-   updateForm({ [field]: value });
- };
+  const handleChange = (field: "name" | "email" | "telegram", value: string) => {
+    updateForm({ [field]: value });
+  };
   const hasValue = (value?: string) => !!value?.trim();
   const isValidEmail = (email?: string) => {
-    if (!email?.trim()) return true; // 空不报错（必填由父组件控制）
+    if (!email?.trim()) return true;
     const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
     return emailRegex.test(email.trim());
   };
-  const showEmailError =hasValue(formData.email) && !isValidEmail(formData.email);
+  const showEmailError = hasValue(formData.email) && !isValidEmail(formData.email);
   return (
-    <div className="space-y-[34px]">
-      <h2 className="font-medium text-white web:text-[32px] web:leading-[40px] mobile:text-[24px] mobile:leading-[32px]">
+    <div className="mobile:vw-space-y-20 web:space-y-[32px]">
+      <div className="web:text-[32px] mobile:vw-text-24 web:font-[500] text-white">
         Let&apos;s get introduced
-      </h2>
-
-      <div className="space-y-[32px]">
-        {/* Your Name */}
-        <div className="space-y-[8px]">
-          <label className="block text-white/60 text-[16px] leading-[150%]">
+      </div>
+      <div className="web:space-y-[32px] mobile:vw-space-y-32">
+        <div>
+          <label className="block text-white/60 web:text-[16px] mobile:vw-text-16 leading-[150%] web:mb-[8px] mobile:vw-mb-8">
             Your Name*
           </label>
           <input
@@ -32,48 +30,42 @@ const GetInTouchStep4 = () => {
             onChange={(e) => handleChange("name", e.target.value)}
             placeholder="John Doe"
             className={classNames(
-              "w-full bg-transparent border-b border-solid border-white/60 text-white placeholder-white/60",
-              "focus:outline-none focus:border-white py-[12px] text-[16px] leading-[150%]",
+              "w-full bg-transparent web:border-b-[1px] mobile:vw-border-b-1 border-solid border-white/60 text-white placeholder-white/60",
+              "focus:outline-none focus:border-white web:py-[12px] mobile:vw-py-12 web:text-[16px] mobile:vw-text-16 leading-[150%]",
               "transition-colors duration-200",
               hasValue(formData.name) && "border-white",
-            )}
-          />
+            )} />
         </div>
-
-        {/* Email Address */}
         <div className="space-y-[8px] ">
-          <label className="block text-white/60 text-[16px] leading-[150%]">
+          <label className="block text-white/60 web:text-[16px] mobile:vw-text-16 leading-[150%] web:mb-[8px] mobile:vw-mb-8">
             E-mail Address*
           </label>
           <div className="relative">
             <input
-            type="email"
-            value={formData.email || ""}
-            onChange={(e) => handleChange("email", e.target.value)}
-            placeholder="your@example.com"
-            className={classNames(
-              "w-full bg-transparent border-b border-solid border-white/60 text-white placeholder-white/60",
-              "focus:outline-none focus:border-white py-[12px] text-[16px] leading-[150%]",
-              "transition-colors duration-200",
-              !hasValue(formData.email)
-                ? "border-white/60 focus:border-white"
-                : isValidEmail(formData.email)
-                  ? "border-white focus:border-white"
-                  : "border-[#FB3748] ",
+              type="email"
+              value={formData.email || ""}
+              onChange={(e) => handleChange("email", e.target.value)}
+              placeholder="your@example.com"
+              className={classNames(
+                "w-full bg-transparent web:border-b-[1px] mobile:vw-border-b-1 border-solid border-white/60 text-white placeholder-white/60",
+                "focus:outline-none focus:border-white web:py-[12px] mobile:vw-py-12 web:text-[16px] mobile:vw-text-16 leading-[150%]",
+                "transition-colors duration-200",
+                !hasValue(formData.email)
+                  ? "border-white/60 focus:border-white"
+                  : isValidEmail(formData.email)
+                    ? "border-white focus:border-white"
+                    : "border-[#FB3748] ",
+              )}
+            />
+            {showEmailError && (
+              <span className="absolute right-0 top-[20px]  w-[12px] h-[12px]">
+                <ErrorSvg className="w-[12px] h-[12px]" />
+              </span>
             )}
-          />
-          {showEmailError && (
-            <span className="absolute right-0 top-[20px]  w-[12px] h-[12px]">
-              <ErrorSvg className="w-[12px] h-[12px]" />
-            </span>
-          )}
           </div>
- 
         </div>
-
-        {/* Telegram */}
         <div className="space-y-[8px]">
-          <label className="block text-white/60 text-[16px] leading-[150%]">
+          <label className="block text-white/60 web:text-[16px] mobile:vw-text-16 leading-[150%] web:mb-[8px] mobile:vw-mb-8">
             Telegram
           </label>
           <input
@@ -82,16 +74,14 @@ const GetInTouchStep4 = () => {
             onChange={(e) => handleChange("telegram", e.target.value)}
             placeholder="@yourusername"
             className={classNames(
-              "w-full bg-transparent border-b border-solid border-white/60 text-white placeholder-white/60",
-              "focus:outline-none focus:border-white/80 py-[12px] text-[16px] leading-[150%]",
+              "w-full bg-transparent  web:border-b-[1px] mobile:vw-border-b-1 border-solid border-white/60 text-white placeholder-white/60",
+              "focus:outline-none focus:border-white web:py-[12px] mobile:vw-py-12 web:text-[16px] mobile:vw-text-16 leading-[150%]",
               "transition-colors duration-200",
               hasValue(formData.telegram) && "border-white",
-            )}
-          />
+            )} />
         </div>
       </div>
-
-      <p className="text-white/60 text-[14px] leading-[150%]  pb-[160px]">
+      <p className="text-white/60 web:text-[14px] mobile:vw-text-12 leading-[150%]  web:pb-[160px] mobile:vw-pb-160">
         We promise. Your idea is 100% safe with us.
       </p>
     </div>

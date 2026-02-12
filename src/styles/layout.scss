@@ -1,6 +1,6 @@
 @import './utils.scss';
 
-$marginArr: 4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 48, 60, 72, 120, 140;
+$marginArr: 4, 6, 8, 9,10, 12, 14,15, 16, 20, 24, 28, 32,33, 40, 48, 60, 72, 120, 140,160;
 
 @each $marginValue in $marginArr {
   @include media('mobile') {
@@ -75,5 +75,17 @@ $marginArr: 4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 48, 60, 72, 120, 140;
     .mobile\:vw-b-#{$marginValue} {
       bottom: mvw(#{$marginValue});
     }
-  }
-}
+    .mobile\:vw-space-y-#{$marginValue} {
+      &> :not([hidden])~ :not([hidden]) {
+        margin-top: mvw(#{$marginValue});
+        --tw-space-y-reverse: 0; // 如果你要兼容 Tailwind 的 space-y 逻辑
+      }
+    }
+
+    .mobile\:vw-space-x-#{$marginValue} {
+      &> :not([hidden])~ :not([hidden]) {
+        margin-left: mvw(#{$marginValue});
+        --tw-space-x-reverse: 0;
+      }
+    }
+}}

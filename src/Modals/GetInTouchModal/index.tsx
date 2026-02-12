@@ -7,6 +7,7 @@ import GetInTouchStep4 from "./GetInTouchStep4";
 import ModalPopup from "@/components/ModalPopup";
 import Button from "@/components/Button";
 import ChevronLeft from "@/assets/images/common/ChevronLeft.svg";
+import classNames from "classnames";
 
 const stepComponents = [
   GetInTouchStep1,
@@ -18,8 +19,9 @@ const stepComponents = [
 export type ModelType = "subscription" | "project";
 
 export type FormData = {
-  services: string[]; // 多选
-  options?: string[]; // 可选多选
+  services: string[];
+  options?: string[];
+  otherService?: string;
   needDevelopment?: boolean;
   timeline?: string;
   budget?: string;
@@ -29,7 +31,7 @@ export type FormData = {
   cooperationModel?: ModelType;
 };
 const GetInTouchModal = () => {
-  const { isShowGetInTouchModal, setIsShowGetInTouchModal, formData ,setFormData} =useModalContext();
+  const { isShowGetInTouchModal, setIsShowGetInTouchModal, formData, setFormData } = useModalContext();
   const [currentStep, setCurrentStep] = useState(1);
 
   const totalSteps = stepComponents.length;
@@ -39,6 +41,10 @@ const GetInTouchModal = () => {
   const CurrentStepComponent = stepComponents[currentStep - 1];
   const canGoNext = () => {
     if (currentStep === 1) {
+      const isOtherSelected = formData.services?.includes("Other") ?? false;
+      if (isOtherSelected) {
+        return !!formData.otherService?.trim();
+      }
       return formData.services.length >= 1;
     }
     if (currentStep === 2) {
@@ -58,9 +64,7 @@ const GetInTouchModal = () => {
     if (currentStep < totalSteps) {
       setCurrentStep((prev) => prev + 1);
     } else {
-      // 最后一步 → 提交
       console.log("提交数据:", formData);
-      // 这里可以调用 API、显示成功弹窗等
       setIsShowGetInTouchModal(false);
       setFormData({
         services: [],
@@ -85,25 +89,36 @@ const GetInTouchModal = () => {
     <ModalPopup
       visible={isShowGetInTouchModal}
       setVisible={setIsShowGetInTouchModal}
-    >
-      <div className="flex flex-col min-h-[400px] relative">
-        <div className="absolute top-0 right-0 text-[#ffffff99] web:text-[14px] font-[500] line-height-[150%]">
-          {currentStep.toString().padStart(2, "0")} /{" "}
-          {totalSteps.toString().padStart(2, "0")}
-        </div>
-        <CurrentStepComponent />
-        <div className="mt-auto pt-8 flex justify-between items-center gap-[16px]">
-          {!isFirst && (
-            <Button onClick={goBack} block type="secondary">
-              <span>
-                <ChevronLeft />
-              </span>
-              Back
+      width={560}
+      fitContent>
+      <div className="flex flex-col min-h-[400px]  mobile:vw-px-24 mobile:vw-pt-20 mobile:vw-pb-32">
+        <div className="relative">
+          <span
+            className={classNames(
+              "absolute web:top-[7px] mobile:vw-t-8 right-0",
+              "text-[#ffffff99] web:text-[14px] mobile:vw-text-12 font-[500] web:leading-[150%]",
+            )}>
+            {currentStep.toString().padStart(2, "0")} /{" "}
+            {totalSteps.toString().padStart(2, "0")}
+          </span>
+          <CurrentStepComponent />
+          <div className="mt-auto web:pt-[20px] mobile:vw-pt-20  flex justify-between items-center web:gap-[16px] mobile:vw-gap-20">
+            {!isFirst && (
+              <Button
+                onClick={goBack}
+                block
+                type="secondary"
+                className="mobile:vw-h-48">
+                <span className="mobile:vw-w-20 mobile:vw-h-20 web:w-[20px] web:h-[20px] ">
+                  <ChevronLeft />
+                </span>
+                Back
+              </Button>
+            )}
+            <Button onClick={goNext} block disabled={!canGoNext()}>
+              {isLast ? "Send Request" : "Continue"}
             </Button>
-          )}
-          <Button onClick={goNext} block disabled={!canGoNext()}>
-            {isLast ? "Send Request" : "Continue"}
-          </Button>
+          </div>
         </div>
       </div>
     </ModalPopup>
