@@ -1,6 +1,7 @@
 "use client";
 
 import AboutUsModal from "@/Modals/AboutUsModal";
+import PrivacyModal from "@/Modals/PrivacyModal";
 import GetInTouchModal from "@/Modals/GetInTouchModal";
 import { createContext, ReactNode, useContext, useState } from "react";
 import { FormData } from "@/Modals/GetInTouchModal";
@@ -8,6 +9,8 @@ import { FormData } from "@/Modals/GetInTouchModal";
 interface ModalContextType {
   isShowAboutUsModal: boolean;
   setIsShowAboutUsModal: (isShowAboutUsModal: boolean) => void;
+  isShowPrivacyPolicyModal: boolean;
+  setIsShowPrivacyPolicyModal: (isShowPrivacyPolicyModal: boolean) => void;
   isShowGetInTouchModal: boolean;
   setIsShowGetInTouchModal: (isShowGetInTouchModal: boolean) => void;
   formData: FormData;
@@ -27,6 +30,7 @@ export const useModalContext = () => {
 
 export function ModalProvider({ children }: { children: ReactNode }) {
   const [isShowAboutUsModal, setIsShowAboutUsModal] = useState(false);
+  const [isShowPrivacyPolicyModal, setIsShowPrivacyPolicyModal] = useState(false);
   const [isShowGetInTouchModal, setIsShowGetInTouchModal] = useState(false);
   const [formData, setFormData] = useState<FormData>({
     services: [],
@@ -46,11 +50,12 @@ export function ModalProvider({ children }: { children: ReactNode }) {
         setIsShowGetInTouchModal,
         formData,
         setFormData,
-        updateForm,
+        updateForm,isShowPrivacyPolicyModal, setIsShowPrivacyPolicyModal
       }}
     >
       <AboutUsModal />
       <GetInTouchModal />
+      <PrivacyModal />
       {children}
     </ModalContext.Provider>
   );

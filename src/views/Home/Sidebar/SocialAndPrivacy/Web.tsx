@@ -5,13 +5,16 @@ import classNames from 'classnames';
 import { SocialAndPrivacyProps } from '.';
 const SocialAndPrivacyWeb = (props: SocialAndPrivacyProps) => {
   const { placement, isShowSocialAndPrivacyModal, setIsShowSocialAndPrivacyModal } = props;
-  const { setIsShowAboutUsModal } = useModalContext();
+  const { setIsShowAboutUsModal, setIsShowPrivacyPolicyModal } = useModalContext();
 
   const onShowAboutUsModal = () => {
     setIsShowAboutUsModal(true);
     setIsShowSocialAndPrivacyModal(false);
   }
-  
+  const onShowPrivacyPolicyModal = () => {
+    setIsShowPrivacyPolicyModal(true);
+    setIsShowSocialAndPrivacyModal(false);
+  }
   return (
     <div
       className={classNames(
@@ -27,7 +30,7 @@ const SocialAndPrivacyWeb = (props: SocialAndPrivacyProps) => {
     >
       <div className='flex-col gap-[8px]'>
         <TextItem onClick={onShowAboutUsModal}>About Us</TextItem>
-        <TextItem>Privacy</TextItem>
+        <TextItem onClick={onShowPrivacyPolicyModal}>Privacy</TextItem>
       </div>
       <div className='w-full h-[1px] bg-white/8 my-[8px]' />
       <div className='flex items-center h-[46px] px-[14px] gap-[32px]'>

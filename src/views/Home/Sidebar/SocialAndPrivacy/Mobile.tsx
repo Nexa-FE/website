@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react';
 const SocialAndPrivacyMobile = (props: SocialAndPrivacyProps) => {
   const {isShowSocialAndPrivacyModal, setIsShowSocialAndPrivacyModal } = props;
   const { setIsShowAboutUsModal } = useModalContext();
+  const { setIsShowPrivacyPolicyModal } = useModalContext();
   const [hide, setHide] = useState(false);
 
   useEffect(() => {
@@ -32,7 +33,12 @@ const SocialAndPrivacyMobile = (props: SocialAndPrivacyProps) => {
       setHide(true);
     }, 300)
   }
-  
+  const onShowPrivacyPolicyModal = () => {
+    setIsShowPrivacyPolicyModal(true);
+    setTimeout(() => {
+      setHide(true);
+    }, 300)
+  }
   return (
     <div className={classNames(
       'fixed inset-0 z-[99] duration-300 overflow-hidden',
@@ -60,7 +66,7 @@ const SocialAndPrivacyMobile = (props: SocialAndPrivacyProps) => {
         )}>
           <div className='flex-col mobile:vw-gap-8'>
             <TextItem onClick={onShowAboutUsModal}>About Us</TextItem>
-            <TextItem>Privacy</TextItem>
+            <TextItem onClick={onShowPrivacyPolicyModal}>Privacy</TextItem>
           </div>
           <div className='w-full mobile:vw-h-1 bg-white/8 mobile:vw-my-8' />
           <div className='flex-row-center mobile:vw-py-16 mobile:vw-gap-32'>

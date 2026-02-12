@@ -31,7 +31,7 @@ body {
   font-family: 'Inter';
 }
 
-$fontArr: 10, 12, 14, 16, 18, 20, 22,24, 40, 48, 56;
+$fontArr: 10, 12, 14, 16, 18, 20, 22, 24, 40, 48, 56;
 
 @each $fontSize in $fontArr {
   @include media('mobile') {
