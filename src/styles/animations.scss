@@ -48,3 +48,49 @@
 .fadeIn {
   animation: fadeIn 0.5s ease-in-out;
 }
+
+@keyframes stepEnter {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes stepExit {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.98);
+  }
+}
+.step-wrapper {
+  position: absolute;
+  inset: 0;
+  padding: 0; // 根据你的布局调整
+  will-change: opacity, transform;
+  pointer-events: none; // 默认不响应事件
+  opacity: 0;
+
+  &.active {
+    pointer-events: auto;
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  &.entering {
+    animation: stepEnter 380ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  &.exiting {
+    animation: stepExit 380ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+}
