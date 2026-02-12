@@ -36,6 +36,7 @@ export function ModalProvider({ children }: { children: ReactNode }) {
     services: [],
     name: "",
     email: "",
+    needDevelopment: false,
   });
   const updateForm = (updates: Partial<FormData>) => {
     setFormData((prev) => ({ ...prev, ...updates }));
@@ -50,7 +51,9 @@ export function ModalProvider({ children }: { children: ReactNode }) {
         setIsShowGetInTouchModal,
         formData,
         setFormData,
-        updateForm,isShowPrivacyPolicyModal, setIsShowPrivacyPolicyModal
+        updateForm,
+        isShowPrivacyPolicyModal,
+        setIsShowPrivacyPolicyModal
       }}
     >
       <AboutUsModal />
