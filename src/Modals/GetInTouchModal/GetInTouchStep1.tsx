@@ -2,6 +2,7 @@ import classNames from "classnames";
 import CheckboxUncheckedSvg from "@/assets/images/common/CheckboxUnchecked.svg";
 import CheckboxCheckedSvg from "@/assets/images/common/CheckboxChecked.svg";
 import { useModalContext } from "@/context/useModalContext";
+import Option from "./components/Option";
 
 const SERVICES_OPTIONS = [
   "Branding",
@@ -18,23 +19,15 @@ export default function GetInTouchStep1() {
   const isOtherSelected = formData.services?.includes("Other") ?? false;
 
   const toggleService = (value: string) => {
-    const current = formData.services ?? [];
-    let newServices: string[];
-
-    if (current.includes(value)) {
-      newServices = current.filter((v) => v !== value);
+    if (formData.services === value) {
+      updateForm({ services: '' });
     } else {
-      newServices = [...current, value];
-    }
-
-    updateForm({ services: newServices });
-
-    if (!newServices.includes("Other") && formData.otherService) {
-      updateForm({ otherService: "" });
+      updateForm({ services: value });
     }
   };
 
   const toggleOption = (value: string) => {
+    if (form)
     const current = formData.options ?? [];
     const newOptions = current.includes(value)
       ? current.filter((v) => v !== value)
@@ -56,18 +49,13 @@ export default function GetInTouchStep1() {
           </label>
           <div className="flex flex-wrap web:gap-[16px] mobile:vw-gap-16">
             {SERVICES_OPTIONS.map((item) => (
-              <button
+              <Option
                 key={item}
-                type="button"
                 onClick={() => toggleService(item)}
-                className={classNames(
-                  "rounded-full web:text-[14px] mobile:vw-text-14 font-[500] box-border border-solid transition-colors duration-200",
-                  formData.services?.includes(item)
-                    ? "web:px-[32px] mobile:vw-px-32 web:py-[14px] mobile:vw-py-14 border-white/60 text-white mobile:vw-border-2 web:border-2 "
-                    : "web:px-[33px] mobile:vw-px-33 web:py-[15px] mobile:vw-py-15 border-white/30 text-white/40 mobile:vw-border-1 web:border-[1px]",
-                )}>
+                isActive={formData.services === item}
+              >
                 {item}
-              </button>
+              </Option>
             ))}
           </div>
           {isOtherSelected && (

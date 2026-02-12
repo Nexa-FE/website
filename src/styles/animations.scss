@@ -65,12 +65,6 @@
   }
 }
 
-.step-transition {
-  animation-duration: 380ms;
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-  animation-fill-mode: both;
-}
-
 .step-forward {
   animation-name: slideInFromRight;
 }

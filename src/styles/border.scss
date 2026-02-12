@@ -10,9 +10,9 @@ $borderSizeArr: 1,2;
   }
   @include media('mobile') {
     .mobile\:vw-border-b-#{$borderSize} {
-        border-bottom-width: mvw(#{$borderSize});
-        border-bottom-style: solid;
-      }
+      border-bottom-width: mvw(#{$borderSize});
+      border-bottom-style: solid;
+    }
   }
 }
 
