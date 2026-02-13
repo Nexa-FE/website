@@ -18,6 +18,7 @@ axios.interceptors.response.use((response: AxiosResponse) => response,
 axios.interceptors.request.use((config) => {
   config.headers["Content-Type"] = "application/json";
   config.timeout = 30000;
+  config.baseURL = '/nexaideas/website';
   return config;
 }, (error) => {
   return Promise.reject(error);
