@@ -1,0 +1,33 @@
+@import './utils.scss';
+
+$borderSizeArr: 1,2;
+
+@each $borderSize in $borderSizeArr {
+  @include media('mobile') {
+    .mobile\:vw-border-#{$borderSize} {
+      border-width: mvw(#{$borderSize});
+    }
+  }
+  @include media('mobile') {
+    .mobile\:vw-border-b-#{$borderSize} {
+      border-bottom-width: mvw(#{$borderSize});
+      border-bottom-style: solid;
+    }
+  }
+}
+
+$radiusArr: 4, 6, 8 , 16, 80, 100;
+
+@each $radius in $radiusArr {
+  @include media('mobile') {
+    .mobile\:vw-rounded-#{$radius} {
+      border-radius: mvw(#{$radius});
+    }
+  }
+}
+
+@include media('mobile') {
+  .mobile\:vw-border-\[1\.5\] {
+    border-width: mvw(1.5);
+  }
+}

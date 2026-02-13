@@ -1,0 +1,56 @@
+name: Remote Deploy
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install and Build
+        run: |
+          npm install --legacy-peer-deps
+          npm run build
+
+      # Next.js output: "export" 生成的是 out/，整理成 dist/ 以便 SCP 上传
+      - name: Prepare dist
+        run: |
+          rm -rf dist
+          mv out dist
+
+      - name: Deploy to Server via SCP
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: 47.121.133.169
+          username: root
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          passphrase: ${{ secrets.SSH_PASSPHRASE }}
+          source: "dist/*"
+          target: "/workspace/website/dist/"
+          strip_components: 1
+          rm: true 
+
+      # 同样补充 passphrase 配置，确保后续 SSH 执行命令正常
+      - name: Reload Nginx
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: 47.121.133.169
+          username: root
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          passphrase: ${{ secrets.SSH_PASSPHRASE }}  # 核心新增：传递私钥密码
+          script: |
+            mkdir -p /workspace/website/dist
+            chmod -R 755 /workspace/website/dist
+            nginx -t && systemctl reload nginx

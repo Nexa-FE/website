@@ -1,0 +1,40 @@
+@use "sass:math";
+@use "sass:map";
+
+@mixin hideScrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+    background: transparent;
+  }
+}
+
+@function mvw($x) {
+  @return calc(($x / 375) * 100vw);
+}
+
+
+$breakPoint: (
+  'web': 800.1,
+  'mobile': 800
+);
+
+@mixin media($device) {
+  $size: map.get($breakPoint, $device);
+
+  @if $device == 'web' {
+    @media screen and (min-width: #{$size}px) {
+      @content;
+    }
+  } @else if $device == 'mobile' {
+    @media screen and (max-width: #{$size}px) {
+      @content;
+    }
+  } @else {
+    @warn "unknow device: #{$device}";
+  }
+}

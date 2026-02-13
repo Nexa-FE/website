@@ -1,0 +1,91 @@
+@import './utils.scss';
+
+$marginArr: 4, 6, 8, 9,10, 12, 14,15, 16, 20, 24, 28, 32,33, 40, 48,52, 60, 72, 120, 140,160;
+
+@each $marginValue in $marginArr {
+  @include media('mobile') {
+    .mobile\:vw-ml-#{$marginValue} {
+      margin-left: mvw(#{$marginValue});
+    }
+
+    .mobile\:vw-mr-#{$marginValue} {
+      margin-right: mvw(#{$marginValue});
+    }
+
+    .mobile\:vw-mt-#{$marginValue} {
+      margin-top: mvw(#{$marginValue});
+    }
+
+    .mobile\:vw-mb-#{$marginValue} {
+      margin-bottom: mvw(#{$marginValue});
+    }
+
+    .mobile\:vw-mx-#{$marginValue} {
+      margin-inline: mvw(#{$marginValue});
+    }
+
+    .mobile\:vw-my-#{$marginValue} {
+      margin-block: mvw(#{$marginValue});
+    }
+    
+    .mobile\:vw-p-#{$marginValue} {
+      padding: mvw(#{$marginValue});
+    }
+
+    .mobile\:vw-pl-#{$marginValue} {
+      padding-left: mvw(#{$marginValue});
+    }
+
+    .mobile\:vw-pr-#{$marginValue} {
+      padding-right: mvw(#{$marginValue});
+    }
+
+    .mobile\:vw-pt-#{$marginValue} {
+      padding-top: mvw(#{$marginValue});
+    }
+
+    .mobile\:vw-pb-#{$marginValue} {
+      padding-bottom: mvw(#{$marginValue});
+    }
+
+    .mobile\:vw-px-#{$marginValue} {
+      padding-inline: mvw(#{$marginValue});
+    }
+
+    .mobile\:vw-py-#{$marginValue} {
+      padding-block: mvw(#{$marginValue});
+    }
+
+    .mobile\:vw-gap-#{$marginValue} {
+      gap: mvw(#{$marginValue});
+    }
+
+    .mobile\:vw-t-#{$marginValue} {
+      top: mvw(#{$marginValue});
+    }
+
+    .mobile\:vw-l-#{$marginValue} {
+      left: mvw(#{$marginValue});
+    }
+
+    .mobile\:vw-r-#{$marginValue} {
+      right: mvw(#{$marginValue});
+    }
+
+    .mobile\:vw-b-#{$marginValue} {
+      bottom: mvw(#{$marginValue});
+    }
+    .mobile\:vw-space-y-#{$marginValue} {
+      &> :not([hidden])~ :not([hidden]) {
+        margin-top: mvw(#{$marginValue});
+        --tw-space-y-reverse: 0; // 如果你要兼容 Tailwind 的 space-y 逻辑
+      }
+    }
+
+    .mobile\:vw-space-x-#{$marginValue} {
+      &> :not([hidden])~ :not([hidden]) {
+        margin-left: mvw(#{$marginValue});
+        --tw-space-x-reverse: 0;
+      }
+    }
+}}
