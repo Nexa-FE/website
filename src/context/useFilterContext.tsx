@@ -8,7 +8,6 @@ interface FilterContextType {
   tags: string[];
   setTags: (tags: string[]) => void;
   list: ShowreelCardProps[];
-  displayTags: FilterTagItemType[];
   allTags: FilterTagItemType[];
 }
 
@@ -48,60 +47,36 @@ export function FilterProvider({ children } : { children: ReactNode })  {
     const allTagMap = new Map<string, FilterTagItemType>();
     showreels.forEach((item) => {
       item.tags.forEach((tag) => {
-        if (allTagMap.has(tag)) {
-          const existing = allTagMap.get(tag)!;
-          allTagMap.set(tag, {
-            name: tag,
-            count: existing.count + 1,
-          });
-        } else {
-          allTagMap.set(tag, {
-            name: tag,
-            count: 1,
-          });
-        }
+        allTagMap.set(tag, {
+          name: tag,
+        });
       });
     });
 
     return Array.from(allTagMap.values());
   }, [showreels]);
 
-  const { displayTags, list } = useMemo(() => {
+  const list = useMemo(() => {
+    // 1. 无标签时直接返回原列表
     if (tags.length === 0) {
-      return {
-        displayTags: allTags,
-        list: showreels,
-      };
+      return showreels;
     }
-
-    const list = showreels.filter((item) => tags.every((tag) => item.tags.includes(tag)));
-
-    const allTagMap = new Map<string, FilterTagItemType>();
-    list.forEach((item) => {
-      item.tags.forEach((tag) => {
-        if (allTagMap.has(tag)) {
-          const existing = allTagMap.get(tag)!;
-          allTagMap.set(tag, {
-            name: tag,
-            count: existing.count + 1,
-          });
-        } else {
-          allTagMap.set(tag, {
-            name: tag,
-            count: 1,
-          });
-        }
-      });
+  
+    // 2. 根据标签筛选列表
+    const filtered: ShowreelCardProps[] = showreels.filter((item) => 
+      tags.every((tag) => item.tags.includes(tag))
+    );
+    
+    // 3. 稳定的排序逻辑：large 在前，small 在后（补充相等返回值）
+    return filtered.toSorted((a, b) => {
+      if (a.size === 'large' && b.size === 'small') return -1;
+      if (a.size === 'small' && b.size === 'large') return 1;
+      return 0;
     });
-
-    return {
-      displayTags: Array.from(allTagMap.values()),
-      list,
-    };
-  }, [allTags, tags, showreels]);
+  }, [tags, showreels]);
 
   return (
-    <FilterContext.Provider value={{ tags, setTags: updateTags, list, displayTags, allTags }}>
+    <FilterContext.Provider value={{ tags, setTags: updateTags, list, allTags }}>
       {children}
     </FilterContext.Provider>
   );

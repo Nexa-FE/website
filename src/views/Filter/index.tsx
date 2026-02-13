@@ -12,7 +12,7 @@ export default function FilterPage() {
   return (
     <div className={classNames(
       "w-full h-full page-init-animation",
-      'web-large:flex web-large:gap-[20px] web-large:overflow-hidden',
+      'web:flex web-mini:flex-col web-large:gap-[20px] web-large:overflow-hidden',
       'web-mini-and-mobile:overflow-y-auto hide-scrollbar',
     )}>
       <FilterHeader />

@@ -3,7 +3,6 @@ import classNames from "classnames";
 import Link from "next/link";
 import ArrowLeftSvg from '@/assets/images/filter/arrow-left.svg'
 import { useCommonContext } from "@/context/useCommonContext";
-import FilterHeaderCategoriesWeb from "./Categories/Web";
 import FilterHeaderCategoriesMobile from "./Categories/Mobile";
 
 const FilterHeader = () => {
@@ -26,7 +25,9 @@ const FilterHeader = () => {
         {isMobile ? (
           <FilterHeaderCategoriesMobile />
         ) : (
-          <FilterHeaderCategoriesWeb />
+          <Link href="/filter" className="web:text-[16px] font-medium web:leading-[48px] text-white/60 hover:text-white cursor-pointer duration-300">
+            Reset
+          </Link>
         )}
       </div>
     </div>

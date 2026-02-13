@@ -194,5 +194,4 @@ export const showreels: ShowreelCardProps[] = [
 
 export interface FilterTagItemType {
   name: string;
-  count: number;
 }

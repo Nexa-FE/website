@@ -3,7 +3,7 @@ import { useFilterContext } from "@/context/useFilterContext";
 import classNames from "classnames";
 
 const FilterTag = (props: FilterTagItemType) => {
-  const { name, count } = props;
+  const { name } = props;
   const { tags, setTags } = useFilterContext();
 
   const handleClick = () => {
@@ -29,7 +29,7 @@ const FilterTag = (props: FilterTagItemType) => {
       )}
       onClick={handleClick}
     >
-      {name} ({count})
+      {name}
     </div>
   )
 }
