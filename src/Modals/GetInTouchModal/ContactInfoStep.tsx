@@ -5,6 +5,7 @@ import GetInTouchButtonGroup from "./components/ButtonGroup";
 import { useMemo, useState } from "react";
 import { postAxios } from "@/lib/axios";
 import { generateFingerprint, generateRequestToken } from "@/lib/fingerprint";
+import { useModalContext } from "@/context/useModalContext";
 
 const isValidEmail = (email?: string) => {
   if (!email?.trim()) return true;
@@ -15,7 +16,7 @@ const isValidEmail = (email?: string) => {
 const ContactInfoStep = () => {
   const { formData, updateForm } = useGetInTouchContext();
   const [loading, setLoading] = useState(false);
-
+  const { setIsShowPostSuccessModal } = useModalContext();
   const handleChange = (
     field: "name" | "email" | "telegram",
     value: string,
@@ -54,6 +55,16 @@ const ContactInfoStep = () => {
         url: "/api/contact",
         data: payload,
       })) as { success?: boolean; message?: string };
+      if (res?.success === true) {
+        setIsShowPostSuccessModal(true); // ← 成功才弹窗
+        // 可选：清空表单或关闭 GetInTouch 弹窗
+        // updateForm({ name: "", email: "", telegram: "" });
+        // setIsShowGetInTouchModal(false);
+      } else {
+        // 失败处理（可选：显示 toast 或 alert）
+        console.error("提交失败:", res?.message || "未知错误");
+        // 未来可加 toast: toast.error(res?.message || "发送失败，请重试");
+      }
     } catch (e) {
     } finally {
       setLoading(false);
