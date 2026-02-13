@@ -1,4 +1,4 @@
-import SuccessIcon from "@/assets/images/get-in-touch/success.svg";
+import SuccessIcon from "@/assets/images/get-in-touch/success-icon.svg";
 import Button from "@/components/Button";
 import { useModalContext } from "@/context/useModalContext";
 
