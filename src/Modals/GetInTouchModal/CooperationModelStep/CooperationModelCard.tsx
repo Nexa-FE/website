@@ -9,12 +9,9 @@ interface CooperationModelCardProps {
   selectedModel?: CooperationModel;
 }
 
-const modelContents: Record<
-  CooperationModel,
-  { description: string; features: string[] }> = {
+const modelContents: Record< CooperationModel, { description: string; features: string[] }> = {
   [CooperationModel.Subscription]: {
-    description:
-      "Embed our top-tier talent into your workflow. Enjoy the flexibility of a subscription with the reliability of an in-house team.",
+    description: "Embed our top-tier talent into your workflow. Enjoy the flexibility of a subscription with the reliability of an in-house team.",
     features: [
       "Async-first workflow",
       "Unlimited active requests",
@@ -22,8 +19,7 @@ const modelContents: Record<
     ],
   },
   [CooperationModel.Project]: {
-    description:
-      "A comprehensive solution for defined goals. We guarantee the scope, timeline, and quality, delivering a turnkey product ready for launch.",
+    description: "A comprehensive solution for defined goals. We guarantee the scope, timeline, and quality, delivering a turnkey product ready for launch.",
     features: [
       "Fixed scope & timeline",
       "Deep-dive discovery",
@@ -67,7 +63,7 @@ const CooperationModelCard = ({
           </span>
 
           {isRecommended && (
-            <span className="inline-block web:text-[12px] mobile:vw-text-12 text-white/20 web:px-[24px] mobile:vw-px-24 web:py-[9px] mobile:vw-py-9 border-[1px] border-solid border-white/20 rounded-full">
+            <span className="inline-block web:text-[12px] mobile:vw-text-12 text-white/40 web:px-[24px] mobile:vw-px-24 web:py-[9px] mobile:vw-py-9 border-[1px] border-solid border-white/20 rounded-full">
               Popular
             </span>
           )}

@@ -1,18 +1,6 @@
-export type CooperationType = 
-  | 'brand-design' 
-  | 'ux-design' 
-  | 'ui-design' 
-  | 'web-development' 
-  | 'mobile-development'
-  | 'other';
+import { FormData } from "@/context/useGetInTouchContext";
 
-export interface ContactFormData {
-  name: string;
-  email: string;
-  company?: string;
-  cooperationType: CooperationType;
-  message: string;
-  phone?: string;
+export interface ContactFormData extends FormData {
   // 安全字段（前端自动添加）
   fingerprint?: string; // 浏览器指纹
   token?: string; // 请求 token

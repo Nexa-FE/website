@@ -3,29 +3,32 @@ import nodemailer from 'nodemailer';
 import { ContactFormData } from '@/types/contact';
 import { checkRateLimit, verifyRequestToken } from '@/lib/rateLimiter';
 import { isBrowserRequest, extractFingerprint, validateRequest } from '@/lib/requestValidator';
+import { Services } from '@/constants/services';
 
-// 邮件配置类型
+// 邮件配置类型（nodemailer 使用 auth.pass）
 interface EmailConfig {
   host: string;
   port: number;
   secure: boolean;
   auth: {
     user: string;
-    password: string;
+    pass: string;
   };
 }
 
-// 获取邮件配置
+// 获取邮件配置（trim 避免 .env 行内注释被读入）
 function getEmailConfig(): EmailConfig {
-  const host = process.env.LARK_SMTP_HOST || 'smtp.larksuite.com';
-  const port = parseInt(process.env.LARK_SMTP_PORT || '587');
-  // 端口 465 使用 SSL/TLS，端口 587 使用 STARTTLS
+  const host = (process.env.LARK_SMTP_HOST || 'smtp.larksuite.com').trim();
+  const port = parseInt((process.env.LARK_SMTP_PORT || '587').trim(), 10);
   const secure = port === 465;
-  const user = process.env.LARK_EMAIL_USER || '';
-  const password = process.env.LARK_EMAIL_PASS || '';
+  const user = (process.env.LARK_EMAIL_USER || '').trim();
+  const password = (process.env.LARK_EMAIL_PASS || '').trim();
 
   if (!user || !password) {
-    throw new Error('SMTP credentials are not configured');
+    throw new Error(
+      'SMTP 未配置：请设置 LARK_EMAIL_USER 和 LARK_EMAIL_PASS。' +
+      '若在 .env 中写了行内注释，请把注释放到单独一行。'
+    );
   }
 
   return {
@@ -34,37 +37,29 @@ function getEmailConfig(): EmailConfig {
     secure,
     auth: {
       user,
-      password,
+      pass: password,
     },
   };
 }
 
-// 合作类型映射
-const cooperationTypeMap: Record<string, string> = {
-  'brand-design': '品牌设计',
-  'ux-design': 'UX 设计',
-  'ui-design': 'UI 设计',
-  'web-development': '网站开发',
-  'mobile-development': '移动端开发',
-  'other': '其他',
-};
-
 // 生成邮件内容
 function generateEmailContent(data: ContactFormData): string {
-  const cooperationType = cooperationTypeMap[data.cooperationType] || data.cooperationType;
-  
-  return `
+  const text = `
     <h2>新的咨询表单提交</h2>
     <p><strong>姓名：</strong>${data.name}</p>
     <p><strong>邮箱：</strong>${data.email}</p>
-    ${data.phone ? `<p><strong>电话：</strong>${data.phone}</p>` : ''}
-    ${data.company ? `<p><strong>公司：</strong>${data.company}</p>` : ''}
-    <p><strong>合作类型：</strong>${cooperationType}</p>
-    <p><strong>留言：</strong></p>
-    <p>${data.message.replace(/\n/g, '<br>')}</p>
-    <hr>
-    <p style="color: #999; font-size: 12px;">此邮件由网站咨询表单自动发送</p>
+    ${data.telegram ? `<p><strong>Telegram：</strong>${data.telegram}</p>` : ''}
+    <br />
+    <p><strong>服务：</strong>${data.services}</p>
+    ${data.services === Services.Other ? `<p><strong>其他服务：</strong>${data.otherService}</p>` : ''}
+    ${data.options.length > 0 ? `<p><strong>选项：</strong>${data.options.join(', ')}</p>` : ''}
+    ${data.needDevelopment ? `<p><strong>需要开发：</strong>是</p>` : ''}
+    <p><strong>时间：</strong>${data.timeline}</p>
+    <p><strong>预算：</strong>${data.budget}</p>
+    <p><strong>合作类型：</strong>${data.cooperationModel}</p>
   `;
+  
+  return text;
 }
 
 export async function POST(request: NextRequest) {
@@ -132,7 +127,7 @@ export async function POST(request: NextRequest) {
     // ========== 业务逻辑验证 ==========
 
     // 验证必填字段
-    if (!data.name || !data.email || !data.cooperationType || !data.message) {
+    if (!data.services || !data.email || !data.timeline || !data.budget || !data.cooperationModel || !data.name) {
       return NextResponse.json(
         { success: false, message: '请填写所有必填字段' },
         { status: 400 }
@@ -150,7 +145,7 @@ export async function POST(request: NextRequest) {
 
     // 获取邮件配置
     const emailConfig = getEmailConfig();
-    const recipientEmail = process.env.LARK_EMAIL_USER || emailConfig.auth.user;
+    const recipientEmail = process.env.LARK_RECIPIENT_EMAIL;
 
     // 创建邮件传输器
     const transporter = nodemailer.createTransport(emailConfig);
@@ -160,19 +155,8 @@ export async function POST(request: NextRequest) {
       from: `"网站咨询表单" <${emailConfig.auth.user}>`,
       to: recipientEmail,
       replyTo: data.email,
-      subject: `新的咨询：${cooperationTypeMap[data.cooperationType] || data.cooperationType} - ${data.name}`,
+      subject: `新的咨询：${data.services} - ${data.name}`,
       html: generateEmailContent(data),
-      text: `
-新的咨询表单提交
-
-姓名：${data.name}
-邮箱：${data.email}
-${data.phone ? `电话：${data.phone}` : ''}
-${data.company ? `公司：${data.company}` : ''}
-合作类型：${cooperationTypeMap[data.cooperationType] || data.cooperationType}
-留言：
-${data.message}
-      `.trim(),
     });
 
     return NextResponse.json({

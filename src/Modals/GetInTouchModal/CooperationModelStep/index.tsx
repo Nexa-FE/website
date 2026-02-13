@@ -12,46 +12,45 @@ const CooperationModelStep = () => {
   const timeline = formData.timeline;
   const budget = formData.budget;
 
-const getRecommendedModel = (
-  timeline?: Timeline,
-  budget?: Budget,
-): CooperationModel | null => {
-  if (!timeline) return null;
+  const getRecommendedModel = (
+    timeline?: Timeline,
+    budget?: Budget,
+  ): CooperationModel | null => {
+    if (!timeline) return null;
 
-  switch (timeline) {
-    case Timeline.SixPlusMonths:
-      return CooperationModel.Subscription;
+    switch (timeline) {
+      case Timeline.SixPlusMonths:
+        return CooperationModel.Subscription;
 
-    case Timeline.LessThan2Weeks:
-    case Timeline.OneToThreeMonths:
-      return CooperationModel.Project;
+      case Timeline.LessThan2Weeks:
+      case Timeline.OneToThreeMonths:
+        return CooperationModel.Project;
 
-    case Timeline.ThreeToSixMonths:
-      if (!budget) return null;
+      case Timeline.ThreeToSixMonths:
+        if (!budget) return null;
 
-      switch (budget) {
-        case Budget.UpTo6K:
-        case Budget.TenToTwentyK:
-          return CooperationModel.Subscription;
+        switch (budget) {
+          case Budget.UpTo6K:
+          case Budget.TenToTwentyK:
+            return CooperationModel.Subscription;
 
-        case Budget.TwentyToFortyK:
-        case Budget.FiftyToSixtyK:
-        case Budget.Over100K:
-          return CooperationModel.Project;
+          case Budget.TwentyToFortyK:
+          case Budget.FiftyToSixtyK:
+          case Budget.Over100K:
+            return CooperationModel.Project;
 
-        default:
-          return null;
-      }
+          default:
+            return null;
+        }
 
-    default:
-      return null;
-  }
-};
+      default:
+        return null;
+    }
+  };
 
-  const recommended = useMemo(
-    () => getRecommendedModel(timeline as Timeline, budget as Budget),
-    [timeline, budget],
-  );
+  const recommended = useMemo(() => {
+    return getRecommendedModel(timeline as Timeline, budget as Budget)
+  }, [timeline, budget]);
 
   const modelsOrder: CooperationModel[] =
     recommended === CooperationModel.Project

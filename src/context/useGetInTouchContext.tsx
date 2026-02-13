@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, ReactNode, useContext, useState } from "react";
-import { CooperationModel, Services } from "@/constants/services";
+import { Budget, CooperationModel, Services, Timeline } from "@/constants/services";
 
 export type FormData = {
   services: Services;
@@ -42,17 +42,17 @@ const defaultFormData: FormData = {
   otherService: '',
   options: [],
   needDevelopment: false,
-  timeline: '',
-  budget: '',
+  timeline: Timeline.LessThan2Weeks,
+  budget: Budget.UpTo6K,
   cooperationModel: CooperationModel.Subscription,
-  name: "",
-  email: "",
+  name: 'Guest',
+  email: "test@gmail.com",
   telegram: '',
 }
 
 export function GetInTouchProvider({ children }: { children: ReactNode }) {
   const [formData, setFormData] = useState<FormData>(defaultFormData);
-  const [currentStep, setCurrentStep] = useState(1);
+  const [currentStep, setCurrentStep] = useState(4);
 
   const resetForm = () => {
     setCurrentStep(1);

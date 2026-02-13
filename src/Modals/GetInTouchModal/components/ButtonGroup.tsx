@@ -2,8 +2,6 @@ import Button from "@/components/Button";
 import { useGetInTouchContext } from "@/context/useGetInTouchContext";
 import { useMemo } from "react";
 import BackSvg from "@/assets/images/get-in-touch/back.svg";
-import { useModalContext } from "@/context/useModalContext";
-import { CooperationModel, Services } from "@/constants/services";
 
 interface GetInTouchButtonGroupProps {
   disabled?: boolean;
@@ -16,11 +14,8 @@ const GetInTouchButtonGroup = (props: GetInTouchButtonGroupProps) => {
   const {
     currentStep,
     setCurrentStep,
-    formData,
-    setFormData,
   } = useGetInTouchContext();
 
-  const { setIsShowGetInTouchModal }=useModalContext();
   const { hideBackButton, isLast} = useMemo(() => {
     return {
       hideBackButton: currentStep === 1,
@@ -35,22 +30,6 @@ const GetInTouchButtonGroup = (props: GetInTouchButtonGroupProps) => {
   const onNext = () => {
     if (isLast) {
       onClick?.();
-      console.log("提交数据:", formData);
-      setIsShowGetInTouchModal(false);
-      setFormData({
-        services: Services.Branding,
-        options: [],
-        otherService: "",
-        needDevelopment: false,
-        timeline: "",
-        budget: "",
-        name: "",
-        email: "",
-        telegram: "",
-        cooperationModel: CooperationModel.Subscription,
-      });
-      setCurrentStep(1);
-      return;
     }
     setCurrentStep(currentStep + 1);
   };

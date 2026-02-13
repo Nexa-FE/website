@@ -2,36 +2,63 @@ import { useGetInTouchContext } from "@/context/useGetInTouchContext";
 import UnderlineInput from "./components/UnderlinedInput";
 import ErrorSvg from "@/assets/images/common/ErrorSvg.svg";
 import GetInTouchButtonGroup from "./components/ButtonGroup";
+import { useMemo, useState } from "react";
+import { postAxios } from "@/lib/axios";
+import { generateFingerprint, generateRequestToken } from "@/lib/fingerprint";
 
+const isValidEmail = (email?: string) => {
+  if (!email?.trim()) return true;
+  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+  return emailRegex.test(email.trim());
+};
 
 const ContactInfoStep = () => {
   const { formData, updateForm } = useGetInTouchContext();
-    const handleChange = (
-      field: "name" | "email" | "telegram",
-      value: string,
-    ) => {
-      updateForm({ [field]: value });
-    };
-    const hasValue = (value?: string) => !!value?.trim();
-    const isValidEmail = (email?: string) => {
-      if (!email?.trim()) return true;
-      const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-      return emailRegex.test(email.trim());
-    };
-    const showEmailError =
-      hasValue(formData.email) && !isValidEmail(formData.email);
+  const [loading, setLoading] = useState(false);
 
-    const isValidContactInfoSelection = () => {
-      const name = formData.name?.trim();
-      const email = formData.email?.trim();
+  const handleChange = (
+    field: "name" | "email" | "telegram",
+    value: string,
+  ) => {
+    updateForm({ [field]: value });
+  };
 
-      if (!name || !email) return false;
-
-      const isEmailValid = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(
-        email,
-      );
-      return isEmailValid;
+  const { isNameEmpty, isEmailEmpty, isTelegramEmpty } = useMemo(() => {
+    return {
+      isNameEmpty: formData.name?.trim() === "",
+      isEmailEmpty: formData.email?.trim() === "",
+      isTelegramEmpty: formData.telegram?.trim() === "",
     }
+  }, [formData])
+
+  const showEmailError = useMemo(() => {
+    return !isEmailEmpty && !isValidEmail(formData.email);
+  }, [isEmailEmpty])
+
+  const disabled = useMemo(() => {
+    return isNameEmpty || isEmailEmpty || showEmailError || loading;
+  }, [isNameEmpty, isEmailEmpty, showEmailError, loading])
+
+  const handleSubmit = async () => {
+    setLoading(true);
+    try {
+      const fingerprint = await generateFingerprint();
+      const { token, timestamp } = generateRequestToken(fingerprint);
+      const payload = {
+        ...formData,
+        fingerprint,
+        token,
+        timestamp,
+      };
+      const res = (await postAxios({
+        url: "/api/contact",
+        data: payload,
+      })) as { success?: boolean; message?: string };
+    } catch (e) {
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="mobile:vw-space-y-20 web:space-y-[32px]">
@@ -50,7 +77,7 @@ const ContactInfoStep = () => {
             value={formData.name}
             placeholder="John Doe"
             onChange={(val) => handleChange("name", val)}
-            hasValue={hasValue(formData.name)}
+            hasValue={!isNameEmpty}
           />
         </div>
 
@@ -65,7 +92,7 @@ const ContactInfoStep = () => {
             value={formData.email}
             placeholder="your@example.com"
             onChange={(val) => handleChange("email", val)}
-            hasValue={hasValue(formData.email)}
+            hasValue={!isEmailEmpty}
             error={showEmailError}
             showErrorIcon={showEmailError}
             ErrorIcon={ErrorSvg}
@@ -82,7 +109,7 @@ const ContactInfoStep = () => {
             value={formData.telegram}
             placeholder="@yourusername"
             onChange={(val) => handleChange("telegram", val)}
-            hasValue={hasValue(formData.telegram)}
+            hasValue={!isTelegramEmpty}
           />
         </div>
       </div>
@@ -90,7 +117,7 @@ const ContactInfoStep = () => {
       <p className="text-white/60 web:text-[14px] mobile:vw-text-12 leading-[150%] web:pb-[160px] mobile:vw-pb-160">
         We promise. Your idea is 100% safe with us.
       </p>
-      <GetInTouchButtonGroup disabled={!isValidContactInfoSelection()} />
+      <GetInTouchButtonGroup disabled={disabled} loading={loading} onClick={handleSubmit} />
     </div>
   );
 };
