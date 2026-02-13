@@ -13,6 +13,11 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Create .env file
+        run: |
+          echo "${{ secrets.ENV_CONTENT }}" > .env
+          cat .env 
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
