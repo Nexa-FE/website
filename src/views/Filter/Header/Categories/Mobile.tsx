@@ -1,13 +1,26 @@
 import ArrowDownSvg from '@/assets/images/filter/arrow-down.svg'
 import Popup from '@/components/Popup';
 import classNames from 'classnames';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import FilterTags from '../../Sidebar/FilterTags';
 import { useFilterContext } from '@/context/useFilterContext';
+import ClearSvg from '@/assets/images/filter/clear.svg'
 
 const FilterHeaderCategoriesMobile = () => {
   const [visible, setVisible] = useState(false);
-  const { tags } = useFilterContext();
+  const { tags, setTags } = useFilterContext();
+
+  const isSelected = useMemo(() => {
+    return tags.length > 0;
+  }, [tags]);
+
+  const handleClear = (e: React.MouseEvent<HTMLSpanElement>) => {
+    if (!isSelected) {
+      return;
+    }
+    e.stopPropagation();
+    setTags([]);
+  }
 
   return (
     <>
@@ -17,14 +30,14 @@ const FilterHeaderCategoriesMobile = () => {
           'mobile:vw-text-14 font-medium mobile:vw-h-40',
           'mobile:vw-pl-20 mobile:vw-pr-16 mobile:vw-gap-24',
           {
-            '!text-white !bg-white/4 !border-white': tags.length > 0,
+            '!text-white !bg-white/4 !border-white': isSelected,
           }
         )}
         onClick={() => setVisible(true)}
       >
         <span>Categories</span>
-        <span className='stroke-currentColor'>
-          <ArrowDownSvg />
+        <span className={classNames({ 'stroke-currentColor': !isSelected })} onClick={handleClear}>
+          {isSelected? <ClearSvg /> : <ArrowDownSvg />}
         </span>
       </div>
       <Popup fitContent visible={visible} setVisible={setVisible}>

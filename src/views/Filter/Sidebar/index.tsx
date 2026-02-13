@@ -15,9 +15,9 @@ const FilterSidebar = () => {
     )}>
       <div className={classNames(
         'web-large:h-full web-large:gap-[56px] flex-col web-large:p-[16px]',
-        'web-mini:pt-[84px] web-mini:pb-[0px] web-mini-and-mobile:hidden'
+        'web-mini:pt-[60px] web-mini:pb-[0px]'
       )}>
-        <div className='flex-row-center-between'>
+        <div className='flex-row-center-between web-mini-and-mobile:hidden'>
           <Link href="/">
             <Button type="secondary" icon={<ArrowLeftSvg />}>
               Back
@@ -27,7 +27,7 @@ const FilterSidebar = () => {
             Reset
           </Link>
         </div>
-        <div className="flex-1">
+        <div className="flex-1 mobile:hidden">
           <FilterTags />
         </div>
       </div>
