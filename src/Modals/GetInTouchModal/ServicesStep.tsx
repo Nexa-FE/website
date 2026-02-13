@@ -1,4 +1,3 @@
-import classNames from "classnames";
 import Option from "./components/Option";
 import { useGetInTouchContext } from "@/context/useGetInTouchContext";
 import { Services, ServicesList, ServicesOptions } from "@/constants/services";
@@ -9,6 +8,7 @@ import { useMemo } from "react";
 import GetInTouchCheckbox from "./components/Checkbox";
 import GetInTouchButtonGroup from "./components/ButtonGroup";
 import GetInTouchFormContainer from "./components/FormContainer";
+import UnderlineInput from "./components/UnderlinedInput";
 
 const ServicesStep = () => {
   const { formData, updateForm } = useGetInTouchContext();
@@ -35,6 +35,19 @@ const ServicesStep = () => {
       updateForm({ options: [...formData.options, value] });
     }
   };
+  const hasValue = (value?: string) => !!value?.trim();
+  const isValidServiceSelection = () => {
+    const services = formData.services ?? [];
+
+    if (services.length === 0) return false;
+
+    const isOtherSelected = services.includes("Other");
+
+    if (!isOtherSelected) return true;
+
+    return !!formData.otherService?.trim();
+  };
+
 
   return (
     <div className="flex-col h-full web:gap-[20px] mobile:vw-gap-20">
@@ -54,21 +67,14 @@ const ServicesStep = () => {
             ))}
           </OptionContainer>
         </section>
-        {isOtherSelected? (
+        {isOtherSelected ? (
           <section>
             <GetInTouchFormTitle title="Please Specify" />
-            <input
-              type="text"
-              value={formData.otherService || ""}
-              onChange={(e) => updateForm({ otherService: e.target.value })}
+            <UnderlineInput
+              value={formData.otherService}
               placeholder="Briefly describe the service you need"
-              className={classNames(
-                "w-full bg-transparent border-solid text-white placeholder-white/60 border-white/60",
-                "focus:outline-none focus:border-white",
-                "transition-colors duration-200",
-                'web:h-[48px] web:border-b-[1px] web:text-[16px]',
-                "mobile:vw-h-48 mobile:vw-border-b-1 mobile:vw-text-16",
-              )}
+              onChange={(val) => updateForm({ otherService: val })}
+              hasValue={hasValue(formData.otherService)}
             />
           </section>
         ) : (
@@ -95,7 +101,7 @@ const ServicesStep = () => {
           />
         </section>
       </GetInTouchFormContainer>
-      <GetInTouchButtonGroup />
+      <GetInTouchButtonGroup disabled={!isValidServiceSelection()} />
     </div>
   );
 }

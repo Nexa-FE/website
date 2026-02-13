@@ -68,3 +68,33 @@ export enum CooperationModel {
   Subscription = "Subscription",
   Project = "Project",
 }
+
+export enum Timeline {
+  LessThan2Weeks = "< 2 weeks",
+  OneToThreeMonths = "1 - 3 months",
+  ThreeToSixMonths = "3 - 6 months",
+  SixPlusMonths = "6+ months",
+}
+
+export const TimelineOptions = [
+  Timeline.LessThan2Weeks,
+  Timeline.OneToThreeMonths,
+  Timeline.ThreeToSixMonths,
+  Timeline.SixPlusMonths,
+] as const;
+
+export enum Budget {
+  UpTo6K = "≤ $6K",
+  TenToTwentyK = "$10K-$20K",
+  TwentyToFortyK = "$20K-$40K",
+  FiftyToSixtyK = "$50K-$60K",
+  Over100K = "> $100K",
+}
+
+export const BudgetOptions = [
+  Budget.UpTo6K,
+  Budget.TenToTwentyK,
+  Budget.TwentyToFortyK,
+  Budget.FiftyToSixtyK,
+  Budget.Over100K,
+] as const;

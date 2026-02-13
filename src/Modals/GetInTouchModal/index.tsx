@@ -4,6 +4,9 @@ import ModalPopup from "@/components/ModalPopup";
 import classNames from "classnames";
 import ServicesStep from "./ServicesStep";
 import { useGetInTouchContext } from "@/context/useGetInTouchContext";
+import ProjectDetailsStep from "./ProjectDetailStep";
+import CooperationModelStep from "./CooperationModelStep";
+import ContactInfoStep from "./ContactInfoStep";
 
 const GetInTouchModal = () => {
   const { isShowGetInTouchModal, setIsShowGetInTouchModal } = useModalContext();
@@ -27,6 +30,9 @@ const GetInTouchModal = () => {
         'web:h-[656px]'
       )}>
         {currentStep === 1 && <ServicesStep />}
+        {currentStep === 2 && <ProjectDetailsStep />}
+        {currentStep === 3 && <CooperationModelStep />}
+        {currentStep === 4 && <ContactInfoStep />}
       </div>
     </ModalPopup>
   );

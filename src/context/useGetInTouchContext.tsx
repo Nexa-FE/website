@@ -18,6 +18,7 @@ export type FormData = {
 
 interface GetInTouchContextType {
   formData: FormData;
+  setFormData: (formData: FormData) => void;
   updateForm: (updates: Partial<FormData>) => void;
   currentStep: number;
   setCurrentStep: (step: number) => void;
@@ -25,6 +26,8 @@ interface GetInTouchContextType {
 }
 
 const GetInTouchContext = createContext<GetInTouchContextType | undefined>(undefined);
+
+export type ModelType = "subscription" | "project";
 
 export const useGetInTouchContext = () => {
   const context = useContext(GetInTouchContext);
@@ -72,6 +75,7 @@ export function GetInTouchProvider({ children }: { children: ReactNode }) {
     <GetInTouchContext.Provider
       value={{
         formData,
+        setFormData,
         updateForm,
         currentStep,
         setCurrentStep,
