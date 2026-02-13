@@ -4,6 +4,8 @@ import { Budget, CooperationModel, Timeline } from "@/constants/services";
 
 import CooperationModelCard from "./CooperationModelCard";
 import GetInTouchButtonGroup from "../components/ButtonGroup";
+import GetInTouchModalHeader from "../components/Header";
+import GetInTouchFormContainer from "../components/FormContainer";
 
 const CooperationModelStep = () => {
   const { formData, updateForm } = useGetInTouchContext();
@@ -64,12 +66,10 @@ const CooperationModelStep = () => {
   };
 
   return (
-    <div className="mobile:vw-space-y-20 web:space-y-[32px]">
-      <div className="web:text-[32px] mobile:vw-text-24 web:font-[500] text-white">
-        Cooperation Models
-      </div>
+    <div className="flex-col h-full web:gap-[20px] mobile:vw-gap-20">
+      <GetInTouchModalHeader title="Cooperation Models" />
 
-      <div className="mobile:vw-space-y-8 web:space-y-[20px] flex flex-col">
+      <GetInTouchFormContainer>
         {modelsOrder.map((modelType) => (
           <CooperationModelCard
             key={modelType}
@@ -79,7 +79,7 @@ const CooperationModelStep = () => {
             onSelect={() => handleSelect(modelType)}
           />
         ))}
-      </div>
+      </GetInTouchFormContainer>
 
       <GetInTouchButtonGroup />
     </div>

@@ -56,7 +56,7 @@ const UnderlinedInput: React.FC<UnderlinedInputProps> = ({
       />
 
       {showErrorIcon && ErrorIcon && (
-        <span className="absolute right-0 web:top-[20px] mobile:vw-t-20  web:w-[12px] web:h-[12px] mobile:vw-w-12 mobile:vw-h-12">
+        <span className="absolute right-0 web:top-[20px] mobile:vw-t-20 web:w-[16px] web:h-[16px] mobile:vw-size-16">
           <ErrorIcon/>
         </span>
       )}

@@ -35,7 +35,7 @@ const GetInTouchButtonGroup = (props: GetInTouchButtonGroupProps) => {
   };
 
   return (
-    <div className="flex-row-center web:gap-[16px] mobile:vw-gap-20">
+    <div className="flex mobile:flex-col web:gap-[16px] mobile:vw-gap-20">
       {!hideBackButton && (
         <Button
           onClick={onBack}

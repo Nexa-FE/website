@@ -5,7 +5,9 @@ import GetInTouchButtonGroup from "./components/ButtonGroup";
 import { useMemo, useState } from "react";
 import { postAxios } from "@/lib/axios";
 import { generateFingerprint, generateRequestToken } from "@/lib/fingerprint";
-import { useModalContext } from "@/context/useModalContext";
+import GetInTouchModalHeader from "./components/Header";
+import GetInTouchFormContainer from "./components/FormContainer";
+import GetInTouchFormTitle from "./components/FormTitle";
 
 const isValidEmail = (email?: string) => {
   if (!email?.trim()) return true;
@@ -14,9 +16,8 @@ const isValidEmail = (email?: string) => {
 };
 
 const ContactInfoStep = () => {
-  const { formData, updateForm } = useGetInTouchContext();
+  const { formData, updateForm, setCurrentStep } = useGetInTouchContext();
   const [loading, setLoading] = useState(false);
-  const { setIsShowPostSuccessModal } = useModalContext();
   const handleChange = (
     field: "name" | "email" | "telegram",
     value: string,
@@ -34,7 +35,7 @@ const ContactInfoStep = () => {
 
   const showEmailError = useMemo(() => {
     return !isEmailEmpty && !isValidEmail(formData.email);
-  }, [isEmailEmpty])
+  }, [isEmailEmpty, formData.email])
 
   const disabled = useMemo(() => {
     return isNameEmpty || isEmailEmpty || showEmailError || loading;
@@ -51,38 +52,37 @@ const ContactInfoStep = () => {
         token,
         timestamp,
       };
+
       const res = (await postAxios({
         url: "/api/contact",
         data: payload,
       })) as { success?: boolean; message?: string };
+
       if (res?.success === true) {
-        setIsShowPostSuccessModal(true); // ← 成功才弹窗
+        setCurrentStep(5); // ← 成功才弹窗
         // 可选：清空表单或关闭 GetInTouch 弹窗
         // updateForm({ name: "", email: "", telegram: "" });
         // setIsShowGetInTouchModal(false);
       } else {
         // 失败处理（可选：显示 toast 或 alert）
-        console.error("提交失败:", res?.message || "未知错误");
+        // console.error("提交失败:", res?.message || "未知错误");
         // 未来可加 toast: toast.error(res?.message || "发送失败，请重试");
       }
     } catch (e) {
+      console.error("提交失败:", e);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="mobile:vw-space-y-20 web:space-y-[32px]">
-      <div className="web:text-[32px] mobile:vw-text-24 web:font-[500] text-white">
-        Let&apos;s get introduced
-      </div>
+    <div className="flex-col h-full web:gap-[20px] mobile:vw-gap-20">
+      <GetInTouchModalHeader title={`Let's get introduced`} />
 
-      <div className="web:space-y-[32px] mobile:vw-space-y-32">
+      <GetInTouchFormContainer>
         {/* Name */}
-        <div>
-          <label className="block text-white/60 web:text-[16px] mobile:vw-text-16 leading-[150%] web:mb-[8px] mobile:vw-mb-8">
-            Your Name*
-          </label>
+        <section>
+          <GetInTouchFormTitle title="Your Name*" />
 
           <UnderlineInput
             value={formData.name}
@@ -90,14 +90,11 @@ const ContactInfoStep = () => {
             onChange={(val) => handleChange("name", val)}
             hasValue={!isNameEmpty}
           />
-        </div>
+        </section>
 
         {/* Email */}
-        <div>
-          <label className="block text-white/60 web:text-[16px] mobile:vw-text-16 leading-[150%] web:mb-[8px] mobile:vw-mb-8">
-            E-mail Address*
-          </label>
-
+        <section>
+          <GetInTouchFormTitle title="E-mail Address*" />
           <UnderlineInput
             type="email"
             value={formData.email}
@@ -108,13 +105,11 @@ const ContactInfoStep = () => {
             showErrorIcon={showEmailError}
             ErrorIcon={ErrorSvg}
           />
-        </div>
+        </section>
 
         {/* Telegram */}
-        <div>
-          <label className="block text-white/60 web:text-[16px] mobile:vw-text-16 leading-[150%] web:mb-[8px] mobile:vw-mb-8">
-            Telegram
-          </label>
+        <section>
+          <GetInTouchFormTitle title="Telegram" />
 
           <UnderlineInput
             value={formData.telegram}
@@ -122,12 +117,12 @@ const ContactInfoStep = () => {
             onChange={(val) => handleChange("telegram", val)}
             hasValue={!isTelegramEmpty}
           />
-        </div>
-      </div>
+        </section>
 
-      <p className="text-white/60 web:text-[14px] mobile:vw-text-12 leading-[150%] web:pb-[160px] mobile:vw-pb-160">
-        We promise. Your idea is 100% safe with us.
-      </p>
+        <p className="text-white/60 web:text-[14px] mobile:vw-text-12 leading-[150%]">
+          We promise. Your idea is 100% safe with us.
+        </p>
+      </GetInTouchFormContainer>
       <GetInTouchButtonGroup disabled={disabled} loading={loading} onClick={handleSubmit} />
     </div>
   );

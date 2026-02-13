@@ -42,17 +42,17 @@ const defaultFormData: FormData = {
   otherService: '',
   options: [],
   needDevelopment: false,
-  timeline: Timeline.LessThan2Weeks,
-  budget: Budget.UpTo6K,
+  timeline: '',
+  budget: '',
   cooperationModel: CooperationModel.Subscription,
-  name: 'Guest',
-  email: "test@gmail.com",
+  name: '',
+  email: "",
   telegram: '',
 }
 
 export function GetInTouchProvider({ children }: { children: ReactNode }) {
   const [formData, setFormData] = useState<FormData>(defaultFormData);
-  const [currentStep, setCurrentStep] = useState(4);
+  const [currentStep, setCurrentStep] = useState(1);
 
   const resetForm = () => {
     setCurrentStep(1);

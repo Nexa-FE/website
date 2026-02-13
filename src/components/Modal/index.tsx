@@ -31,20 +31,19 @@ const Modal = (props: ModalFullProps) => {
     }
   }, [visible]);
 
+  const onHide = () => {
+    setIsShow(false);
+    scrollRef.current?.scrollToTop();
+    setTimeout(() => {
+      setVisible(false);
+    }, 500);
+  };
+
   useClickOutSide(contentRef, () => {
     if (!disabledRef.current) {
       onHide();
     }
   });
-
-  const onHide = () => {
-    setIsShow(false);
-    scrollRef.current?.scrollToTop();
-    setTimeout(() => {
-
-setVisible(false);
-    }, 500);
-  };
 
   return (
     <div

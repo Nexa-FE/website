@@ -51,21 +51,6 @@ export async function generateFingerprint(): Promise<string> {
     // Canvas 不可用时忽略
   }
 
-  // 6. WebGL 信息（如果可用）
-  try {
-    const canvas = document.createElement('canvas');
-    const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
-    if (gl) {
-      const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
-      if (debugInfo) {
-        components.push(gl.getParameter(debugInfo.UNMASKED_VENDOR_WEBGL));
-        components.push(gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL));
-      }
-    }
-  } catch (e) {
-    // WebGL 不可用时忽略
-  }
-
   // 7. 插件信息
   if (typeof navigator !== 'undefined' && navigator.plugins) {
     const plugins: string[] = [];
