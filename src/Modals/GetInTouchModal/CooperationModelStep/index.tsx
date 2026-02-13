@@ -1,6 +1,6 @@
 import {  useMemo } from "react";
 import { useGetInTouchContext } from "@/context/useGetInTouchContext";
-import { CooperationModel } from "@/constants/services";
+import { Budget, CooperationModel, Timeline } from "@/constants/services";
 
 import CooperationModelCard from "./CooperationModelCard";
 import GetInTouchButtonGroup from "../components/ButtonGroup";
@@ -12,42 +12,44 @@ const CooperationModelStep = () => {
   const timeline = formData.timeline;
   const budget = formData.budget;
 
-  // ✅ 推荐逻辑
-  const getRecommendedModel = (
-    timeline?: string,
-    budget?: string,
-  ): CooperationModel | null => {
-    if (!timeline) return null;
+const getRecommendedModel = (
+  timeline?: Timeline,
+  budget?: Budget,
+): CooperationModel | null => {
+  if (!timeline) return null;
 
-    if (timeline === "6+ months") {
+  switch (timeline) {
+    case Timeline.SixPlusMonths:
       return CooperationModel.Subscription;
-    }
 
-    if (timeline === "< 2 weeks" || timeline === "1 - 3 months") {
+    case Timeline.LessThan2Weeks:
+    case Timeline.OneToThreeMonths:
       return CooperationModel.Project;
-    }
 
-    if (timeline === "3 - 6 months") {
+    case Timeline.ThreeToSixMonths:
       if (!budget) return null;
 
-      if (budget === "≤ $6K" || budget === "$10K-$20K") {
-        return CooperationModel.Subscription;
+      switch (budget) {
+        case Budget.UpTo6K:
+        case Budget.TenToTwentyK:
+          return CooperationModel.Subscription;
+
+        case Budget.TwentyToFortyK:
+        case Budget.FiftyToSixtyK:
+        case Budget.Over100K:
+          return CooperationModel.Project;
+
+        default:
+          return null;
       }
 
-      if (
-        budget === "$20K-$40K" ||
-        budget === "$50K-$60K" ||
-        budget === "> $100K"
-      ) {
-        return CooperationModel.Project;
-      }
-    }
-
-    return null;
-  };
+    default:
+      return null;
+  }
+};
 
   const recommended = useMemo(
-    () => getRecommendedModel(timeline, budget),
+    () => getRecommendedModel(timeline as Timeline, budget as Budget),
     [timeline, budget],
   );
 
