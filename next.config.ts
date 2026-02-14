@@ -6,8 +6,10 @@ const nextConfig: NextConfig = {
     silenceDeprecations: ['import','legacy-js-api'],  // 静音 @import 警告
   },
   basePath: "/nexaideas/website",
-  // 只在生产构建时使用静态导出，开发模式保持正常 HMR
-  ...(process.env.NEXT_PUBLIC_IS_DEV === 'true' ? {} : { output: "export" }),
+  // 开发或 CI 服务端构建时不静态导出；仅本地生产静态构建时导出
+  ...(process.env.NEXT_PUBLIC_IS_DEV === 'true' || process.env.BUILD_FOR_SERVER === 'true'
+    ? {}
+    : { output: "export" }),
   reactStrictMode: false,
   images: {
     remotePatterns: [
