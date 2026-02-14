@@ -16,7 +16,6 @@ jobs:
       - name: Create .env file
         run: |
           echo "${{ secrets.ENV_CONTENT }}" > .env
-          cat .env 
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -24,16 +23,23 @@ jobs:
           node-version: '20'
           cache: 'npm'
 
+      # 服务端构建（不静态导出），得到 .next 以便 next start
       - name: Install and Build
+        env:
+          BUILD_FOR_SERVER: 'true'
         run: |
           npm install --legacy-peer-deps
           npm run build
 
-      # Next.js output: "export" 生成的是 out/，整理成 dist/ 以便 SCP 上传
-      - name: Prepare dist
+      # 打包整站（不含 node_modules），供服务器解压后 npm ci + next start
+      - name: Pack for deploy
         run: |
-          rm -rf dist
-          mv out dist
+          tar -czvf deploy.tar.gz \
+            --exclude=node_modules \
+            --exclude=.git \
+            --exclude=out \
+            --exclude=deploy.tar.gz \
+            .
 
       - name: Deploy to Server via SCP
         uses: appleboy/scp-action@v0.1.7
@@ -42,20 +48,21 @@ jobs:
           username: root
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           passphrase: ${{ secrets.SSH_PASSPHRASE }}
-          source: "dist/*"
-          target: "/workspace/website/dist/"
-          strip_components: 1
-          rm: true 
+          source: "deploy.tar.gz"
+          target: "/workspace/website/"
 
-      # 同样补充 passphrase 配置，确保后续 SSH 执行命令正常
-      - name: Reload Nginx
+      # 解压、安装依赖、用 pm2 启动/重启 Next（API 同站可用）
+      - name: Extract and Start on Server
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: 47.121.133.169
           username: root
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          passphrase: ${{ secrets.SSH_PASSPHRASE }}  # 核心新增：传递私钥密码
+          passphrase: ${{ secrets.SSH_PASSPHRASE }}
           script: |
-            mkdir -p /workspace/website/dist
-            chmod -R 755 /workspace/website/dist
+            cd /workspace/website
+            tar -xzf deploy.tar.gz
+            npm ci --omit=dev --legacy-peer-deps
+            (pm2 reload ecosystem.config.cjs --only website 2>/dev/null) || pm2 start ecosystem.config.cjs
+            pm2 save
             nginx -t && systemctl reload nginx
