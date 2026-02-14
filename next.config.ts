@@ -6,7 +6,6 @@ const nextConfig: NextConfig = {
     silenceDeprecations: ['import','legacy-js-api'],  // 静音 @import 警告
   },
   basePath: "/nexaideas/website",
-  assetPrefix: "/nexaideas/website",
   reactStrictMode: false,
   images: {
     remotePatterns: [
