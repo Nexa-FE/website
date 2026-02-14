@@ -34,12 +34,8 @@ jobs:
       # 打包整站（不含 node_modules），供服务器解压后 npm ci + next start
       - name: Pack for deploy
         run: |
-          tar -czvf deploy.tar.gz \
-            --exclude=node_modules \
-            --exclude=.git \
-            --exclude=out \
-            --exclude=deploy.tar.gz \
-            .
+          tar -czf /tmp/deploy.tar.gz --exclude=node_modules --exclude=.git --exclude=out .
+          mv /tmp/deploy.tar.gz .
 
       - name: Deploy to Server via SCP
         uses: appleboy/scp-action@v0.1.7
