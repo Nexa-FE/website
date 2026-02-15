@@ -27,7 +27,7 @@ export const useModalContext = () => {
 export function ModalProvider({ children }: { children: ReactNode }) {
   const [isShowAboutUsModal, setIsShowAboutUsModal] = useState(false);
   const [isShowPrivacyPolicyModal, setIsShowPrivacyPolicyModal] = useState(false);
-  const [isShowGetInTouchModal, setIsShowGetInTouchModal] = useState(true);
+  const [isShowGetInTouchModal, setIsShowGetInTouchModal] = useState(false);
 
   return (
     <ModalContext.Provider

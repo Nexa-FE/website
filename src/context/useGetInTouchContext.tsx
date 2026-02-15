@@ -52,7 +52,7 @@ const defaultFormData: FormData = {
 
 export function GetInTouchProvider({ children }: { children: ReactNode }) {
   const [formData, setFormData] = useState<FormData>(defaultFormData);
-  const [currentStep, setCurrentStep] = useState(3);
+  const [currentStep, setCurrentStep] = useState(1);
 
   const resetForm = () => {
     setCurrentStep(1);
