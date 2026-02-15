@@ -23,14 +23,13 @@ const GetInTouchModal = () => {
     <ModalPopup
       visible={isShowGetInTouchModal}
       setVisible={setIsShowGetInTouchModal}
-      width={560}
+      width={currentStep === 5 ? 480 : 560}
       fitContent
     >
       <div className={classNames(
         "mobile:vw-px-24 mobile:vw-pt-8 mobile:vw-pb-24",
         {
           'web:h-[656px] mobile:h-[80dvh]': currentStep !== 5,
-          '': currentStep === 5,
         }
       )}>
         {currentStep === 1 && <ServicesStep />}

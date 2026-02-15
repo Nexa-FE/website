@@ -121,7 +121,7 @@ export const showreels: ShowreelCardProps[] = [
   {
     name: 'Jirasan',
     image: JirasanImage,
-    tags: ['UI/UX', 'Crypto'],
+    tags: ['UI/UX', 'Crypto', 'NFT'],
     size: 'large',
   },
   {

@@ -26,7 +26,7 @@ const PrivacyModal = () => {
         <div className="web:text-[32px] web:font-medium text-white leading-[100%] font-alexandria mobile:vw-text-24">Privacy Policy</div>
         <div className="web:text-[16px] web:font-normal text-white/60 leading-[150%] mobile:vw-text-14">Built on trust. Secured by integrity</div>
       </header>
-      <Scrollbar ref={scrollRef} className="mobile:max-h-[60dvh] mobile:vw-px-24 mobile:vw-pb-24">
+      <Scrollbar ref={scrollRef} className="mobile:max-h-[60dvh] web:max-h-[544px] mobile:vw-px-24 mobile:vw-pb-24">
         <div
           className={Styles.text}
           dangerouslySetInnerHTML={{ __html: PrivacyContent }}

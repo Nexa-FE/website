@@ -71,7 +71,7 @@ const Modal = (props: ModalFullProps) => {
             className="relative p-[32px] rounded-[16px] bg-[#151515] duration-300"
             style={{ width: width || 560 }}
           >
-            <div className="absolute right-[-16px] top-0 translate-x-[100%] w-[40px] h-[40px] flex-row-center bg-white/8 rounded-full">
+            <div className="absolute right-[-16px] top-0 translate-x-[100%] w-[40px] h-[40px] flex-row-center bg-white/8 rounded-full hover:bg-white/16 duration-300 transition-colors cursor-pointer">
               <div
                 className="w-[20px] h-[20px] cursor-pointer"
                 onClick={onHide}
