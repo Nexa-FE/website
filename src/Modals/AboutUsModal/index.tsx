@@ -70,7 +70,7 @@ const AboutUsModal = () => {
       </div>
       <div
         ref={scrollRef}
-        className="web:mt-[40px] flex-col web:gap-[20px] mobile:vw-mt-20 mobile:vw-gap-8 mobile:overflow-y-auto mobile:max-h-[50vh] mobile:vw-px-24 mobile:vw-pb-24 h-[504px] overflow-y-auto"
+        className="web:mt-[40px] flex-col web:gap-[20px] mobile:vw-mt-20 mobile:vw-gap-8 mobile:overflow-y-auto mobile:max-h-[60dvh] mobile:vw-px-24 mobile:vw-pb-24 h-[504px] overflow-y-auto"
       >
         {list.map((item) => (
           <AboutUsCard key={item.title} {...item} />

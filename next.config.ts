@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   sassOptions: {
     silenceDeprecations: ['import','legacy-js-api'],  // 静音 @import 警告
   },
-  basePath: "/nexaideas/website",
+  basePath: process.env.NEXT_PUBLIC_IS_DEV === 'true' ? "" : "/nexaideas/website",
   reactStrictMode: false,
   images: {
     remotePatterns: [

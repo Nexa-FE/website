@@ -54,10 +54,7 @@ const CooperationModelStep = () => {
     return getRecommendedModel(timeline as Timeline, budget as Budget)
   }, [timeline, budget]);
 
-  const modelsOrder: CooperationModel[] =
-    recommended === CooperationModel.Project
-      ? [CooperationModel.Project, CooperationModel.Subscription]
-      : [CooperationModel.Subscription, CooperationModel.Project];
+  const modelsOrder: CooperationModel[] = [CooperationModel.Subscription, CooperationModel.Project]
 
   const handleSelect = (model: CooperationModel) => {
     updateForm({

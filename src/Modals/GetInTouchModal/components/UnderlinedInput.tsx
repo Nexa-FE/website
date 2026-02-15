@@ -46,7 +46,7 @@ const UnderlinedInput: React.FC<UnderlinedInputProps> = ({
         onChange={(e) => onChange?.(e.target.value)}
         className={classNames(
           "w-full bg-transparent web:border-b-[1px] mobile:vw-border-b-1",
-          "border-solid text-white placeholder-white/60",
+          "border-solid text-white placeholder-white/40",
           "focus:outline-none web:py-[12px] mobile:vw-py-12",
           "web:text-[16px] mobile:vw-text-16 leading-[150%]",
           "transition-colors duration-200",

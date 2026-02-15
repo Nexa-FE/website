@@ -40,7 +40,7 @@ const ShowreelCard = (props: ShowreelCardProps) => {
   return (
     <div className={classNames(
       size === 'large' ? 'w-full aspect-[3/2]' : 'flex-1 aspect-[3/4] min-w-[45%]',
-      'bg-white/4 web:rounded-[16px] mobile:vw-rounded-4 relative group overflow-hidden',
+      'bg-white/4 web:rounded-[8px] mobile:vw-rounded-4 relative group overflow-hidden',
     )} style={cardStyles}>
       
       {imageLoaded? (
