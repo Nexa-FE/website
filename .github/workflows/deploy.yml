@@ -31,22 +31,16 @@ jobs:
           # 这里生成最新的编译产物到 .next 文件夹
           npm run build
 
-      # 步骤 2: 打包（采用通用排除法，确保不会漏掉任何文件，除非显式排除）
+      # 关键修改：显式打包 .next 文件夹
       - name: Pack for deploy
         run: |
-          # 1. 使用 --exclude 排除不需要的大文件夹
-          # 2. . 表示当前目录下的所有东西（包括 .next 和 .env）
-          tar -czf /tmp/deploy.tar.gz \
-            --exclude=node_modules \
-            --exclude=.git \
-            --exclude=.github \
-            --exclude=out \
-            .
-          
-          # 3. 将打好的包移回当前目录准备上传
-          mv /tmp/deploy.tar.gz .
+          # 即使 .gitignore 忽略了 .next，tar 命令依然可以强制打包它
+          # 我们确保 .next, .env, package.json 等核心文件都在里面
+          tar -czf deploy.tar.gz .next .env package.json package-lock.json ecosystem.config.cjs next.config.ts src
+          # 如果你的项目还有其他文件夹（如 src/pages 等），建议用下面的通用写法：
+          # tar -czf /tmp/deploy.tar.gz --exclude=node_modules --exclude=.git --exclude=out .
+          # mv /tmp/deploy.tar.gz .
 
-      # 步骤 3: 传输到服务器
       - name: Deploy to Server via SCP
         uses: appleboy/scp-action@v0.1.7
         with:
@@ -57,7 +51,6 @@ jobs:
           source: "deploy.tar.gz"
           target: "/workspace/website/"
 
-      # 步骤 4: 服务器解压、安装依赖、重启服务
       - name: Extract and Start on Server
         uses: appleboy/ssh-action@v1.0.3
         with:
@@ -68,16 +61,16 @@ jobs:
           script: |
             cd /workspace/website
             
-            # 强力清理旧的构建产物，防止“代码不更新”
+            # 1. 强力清理：删除旧的 .next，确保新代码生效
             rm -rf .next
             
-            # 解压新包
+            # 2. 解压
             tar -xzf deploy.tar.gz
             
-            # 安装依赖（国内源）
+            # 3. 安装依赖（换源提升成功率）
             npm install --registry=https://registry.npmmirror.com --omit=dev --legacy-peer-deps
             
-            # 彻底重启 PM2
+            # 4. 强制重启 PM2（确保读取新代码）
             (pm2 restart ecosystem.config.cjs --only website --update-env) || pm2 start ecosystem.config.cjs
             
             pm2 save
