@@ -23,22 +23,24 @@ jobs:
           node-version: '20'
           cache: 'npm'
 
-      # 步骤 1: 构建产物
       - name: Install and Build
         env:
           BUILD_FOR_SERVER: 'true'
         run: |
           npm install --legacy-peer-deps
+          # 这里生成最新的编译产物到 .next 文件夹
           npm run build
 
-      # 步骤 2: 打包（包含构建好的 .next 文件夹）
+      # 关键修改：显式打包 .next 文件夹
       - name: Pack for deploy
         run: |
-          # 确保包含 .env 和 .next 文件夹，排除 node_modules
-          tar -czf /tmp/deploy.tar.gz --exclude=node_modules --exclude=.git --exclude=out .
-          mv /tmp/deploy.tar.gz .
+          # 即使 .gitignore 忽略了 .next，tar 命令依然可以强制打包它
+          # 我们确保 .next, .env, package.json 等核心文件都在里面
+          tar -czf deploy.tar.gz .next .env package.json package-lock.json ecosystem.config.cjs public next.config.ts src
+          # 如果你的项目还有其他文件夹（如 src/pages 等），建议用下面的通用写法：
+          # tar -czf /tmp/deploy.tar.gz --exclude=node_modules --exclude=.git --exclude=out .
+          # mv /tmp/deploy.tar.gz .
 
-      # 步骤 3: 传输到服务器
       - name: Deploy to Server via SCP
         uses: appleboy/scp-action@v0.1.7
         with:
@@ -49,7 +51,6 @@ jobs:
           source: "deploy.tar.gz"
           target: "/workspace/website/"
 
-      # 步骤 4: 服务器解压、安装依赖、重启服务
       - name: Extract and Start on Server
         uses: appleboy/ssh-action@v1.0.3
         with:
@@ -60,20 +61,17 @@ jobs:
           script: |
             cd /workspace/website
             
-            # 1. 彻底清除旧的构建产物，解决“代码不更新”问题
+            # 1. 强力清理：删除旧的 .next，确保新代码生效
             rm -rf .next
             
-            # 2. 解压新包
+            # 2. 解压
             tar -xzf deploy.tar.gz
             
-            # 3. 强制使用国内源安装依赖，解决 "next: command not found" 问题
-            # --omit=dev 只安装生产环境依赖，更快更稳
+            # 3. 安装依赖（换源提升成功率）
             npm install --registry=https://registry.npmmirror.com --omit=dev --legacy-peer-deps
             
-            # 4. 重启 PM2 进程
-            # 使用 restart --update-env 确保代码和环境变量全量更新
+            # 4. 强制重启 PM2（确保读取新代码）
             (pm2 restart ecosystem.config.cjs --only website --update-env) || pm2 start ecosystem.config.cjs
             
-            # 5. 保存状态并重载 Nginx
             pm2 save
             nginx -t && systemctl reload nginx
