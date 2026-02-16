@@ -5,7 +5,7 @@ module.exports = {
       name: 'website',
       script: 'npm',
       args: 'start',
-      cwd: '/workspace/website',
+      cwd: '/home/ubuntu/website',
       env: { PORT: 8003, NODE_ENV: 'production' },
     },
   ],
