@@ -48,7 +48,7 @@ jobs:
           username: ec2-user
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           source: "deploy.tar.gz"
-          target: "/home/ec2-user/workspace/website/"
+          target: "/home/ec2-userwebsite/"
 
       - name: Extract and Start on Server
         uses: appleboy/ssh-action@v1.0.3
@@ -57,7 +57,7 @@ jobs:
           username: ec2-user
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
-            cd /home/ec2-user/workspace/website/
+            cd /home/ec2-user/website/
             
             # 1. 强力清理：删除旧的 .next，确保新代码生效
             rm -rf .next
