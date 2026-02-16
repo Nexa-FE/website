@@ -48,7 +48,7 @@ jobs:
           username: ec2-user
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           source: "deploy.tar.gz"
-          target: "/home/ec2-userwebsite/"
+          target: "/home/ec2-user/website/"
 
       - name: Extract and Start on Server
         uses: appleboy/ssh-action@v1.0.3
