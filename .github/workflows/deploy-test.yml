@@ -14,9 +14,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Create .env file
-        run: |
-          # 请务必检查 GitHub Secrets 中是否有 DEV_ENV_CONTENT
-          echo "${{ secrets.DEV_ENV_CONTENT }}" > .env
+        run: echo "${{ secrets.DEV_ENV_CONTENT }}" > .env
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -32,25 +30,34 @@ jobs:
           npm run build
 
       - name: Pack for deploy
-        # 严格执行你 2月14日成功过的打包逻辑
+        # 严格执行你 2月14日成功过的路径逻辑
         run: |
           tar -czf /tmp/deploy.tar.gz --exclude=node_modules --exclude=.git --exclude=out .
           mv /tmp/deploy.tar.gz .
+
+      # 新增：强制初始化阿里云上的目录，确保权限是 root 的
+      - name: Pre-setup Remote Directory
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: 47.121.133.169
+          username: root
+          key: ${{ secrets.SSH_DEV_PRIVATE_KEY }}
+          passphrase: ${{ secrets.SSH_DEV_PASSPHRASE }}
+          script: |
+            mkdir -p /workspace/website/
+            chown -R root:root /workspace/website/
 
       - name: Deploy to Server via SCP
         uses: appleboy/scp-action@v0.1.7
         with:
           host: 47.121.133.169
           username: root
-          # 【排查重点】请确认 Secrets 里的 SSH_DEV_PRIVATE_KEY 
-          # 是否包含了完整的 -----BEGIN ... 和 -----END ... 行
           key: ${{ secrets.SSH_DEV_PRIVATE_KEY }}
           passphrase: ${{ secrets.SSH_DEV_PASSPHRASE }}
           source: "deploy.tar.gz"
           target: "/workspace/website/"
           overwrite: true
-          timeout: 60s
-          debug: true # 开启 debug 模式，如果失败能看到具体报错
+          debug: true # 开启后，如果报错，日志会显示具体原因
 
       - name: Extract and Start on Server
         uses: appleboy/ssh-action@v1.0.3
@@ -61,11 +68,10 @@ jobs:
           passphrase: ${{ secrets.SSH_DEV_PASSPHRASE }}
           script: |
             cd /workspace/website
-            # 兼容性处理：确保目录存在
-            mkdir -p .
             tar -xzf deploy.tar.gz
+            # 这里的依赖安装如果报错，通常是内存不足，可以加 --prefer-offline
             npm ci --omit=dev --legacy-peer-deps
-            # 如果 PM2 报错，请检查测试环境的端口是否与生产环境冲突
+            # 重启测试环境服务
             (pm2 reload ecosystem.config.cjs --only website 2>/dev/null) || pm2 start ecosystem.config.cjs
             pm2 save
             nginx -t && systemctl reload nginx
