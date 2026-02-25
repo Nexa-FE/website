@@ -1,4 +1,4 @@
-name: Remote Deploy (Dev/Test)
+name: Remote Deploy
 
 on:
   push:
@@ -14,7 +14,8 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Create .env file
-        run: echo "${{ secrets.DEV_ENV_CONTENT }}" > .env
+        run: |
+          echo "${{ secrets.ENV_CONTENT }}" > .env
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -22,65 +23,42 @@ jobs:
           node-version: '20'
           cache: 'npm'
 
+      # 服务端构建（不静态导出），得到 .next 以便 next start
       - name: Install and Build
         env:
           BUILD_FOR_SERVER: 'true'
-          NEXT_TELEMETRY_DISABLED: 1
         run: |
           npm install --legacy-peer-deps
           npm run build
 
+      # 打包整站（不含 node_modules），供服务器解压后 npm ci + next start
       - name: Pack for deploy
-        # 兼容 public 目录缺失的情况，并只打包必要产物
         run: |
-          mkdir -p public
-          tar -czf deploy.tar.gz .next .env package.json package-lock.json ecosystem.config.cjs next.config.ts public
+          tar -czf /tmp/deploy.tar.gz --exclude=node_modules --exclude=.git --exclude=out .
+          mv /tmp/deploy.tar.gz .
 
-      # 核心修复：解密并安装带 Passphrase 的私钥
-      - name: Install SSH Key
-        uses: shimataro/ssh-key-action@v2
+      - name: Deploy to Server via SCP
+        uses: appleboy/scp-action@v0.1.7
         with:
-          key: ${{ secrets.SSH_DEV_PRIVATE_KEY }}
-          passphrase: ${{ secrets.SSH_DEV_PASSPHRASE }}
-          known_hosts: "unimportant" # 后面会强制跳过 host 检查
+          host: 47.121.133.169
+          username: root
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          passphrase: ${{ secrets.SSH_PASSPHRASE }}
+          source: "deploy.tar.gz"
+          target: "/workspace/website/"
 
-      - name: Native Upload and Deploy via SSH
-        run: |
-          # 1. 确保远程目录存在
-          ssh -o StrictHostKeyChecking=no root@47.121.133.169 "mkdir -p /workspace/website"
-          
-          # 2. 原生 SCP 传输 (此时已自动使用 Agent 中的解密私钥)
-          scp -v -o StrictHostKeyChecking=no deploy.tar.gz root@47.121.133.169:/workspace/website/
-          
-          # 3. 远程执行逻辑
-          ssh -o StrictHostKeyChecking=no root@47.121.133.169 << 'EOF'
-            set -e
+      # 解压、安装依赖、用 pm2 启动/重启 Next（API 同站可用）
+      - name: Extract and Start on Server
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: 47.121.133.169
+          username: root
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          passphrase: ${{ secrets.SSH_PASSPHRASE }}
+          script: |
             cd /workspace/website
-            
-            # 解压并覆盖
-            tar -xzf deploy.tar.gz --overwrite
-            rm -f deploy.tar.gz
-            
-            # 环境变量加载（参考生产环境配置）
-            export NVM_DIR="$HOME/.nvm"
-            [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-            
-            # 安装生产依赖
-            npm install --omit=dev --legacy-peer-deps --no-audit
-            
-            # PM2 智能重启
-            if pm2 describe website > /dev/null 2>&1; then
-              echo "Restarting existing process..."
-              pm2 restart website --update-env
-            else
-              echo "Starting new process..."
-              if [ -f "ecosystem.config.cjs" ]; then
-                pm2 start ecosystem.config.cjs --only website
-              else
-                pm2 start npm --name "website" -- start
-              fi
-            fi
-            
+            tar -xzf deploy.tar.gz
+            npm ci --omit=dev --legacy-peer-deps
+            (pm2 reload ecosystem.config.cjs --only website 2>/dev/null) || pm2 start ecosystem.config.cjs
             pm2 save
-            echo "✅ 阿里云测试环境部署成功！"
-          EOF
+            nginx -t && systemctl reload nginx
