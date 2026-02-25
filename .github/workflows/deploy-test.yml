@@ -25,53 +25,66 @@ jobs:
       - name: Install and Build
         env:
           BUILD_FOR_SERVER: 'true'
+          NEXT_TELEMETRY_DISABLED: 1
         run: |
           npm install --legacy-peer-deps
           npm run build
 
       - name: Pack for deploy
-        # 这里的打包不包含 node_modules，减小传输体积
+        # 参考你的生产配置：只打包必要文件，减小体积
         run: |
-          tar -czf deploy.tar.gz --exclude=node_modules --exclude=.git --exclude=out .
+          tar -czf deploy.tar.gz .next .env package.json package-lock.json ecosystem.config.cjs next.config.ts src public
 
       - name: Native Upload and Deploy via SSH
         env:
           SSH_KEY: ${{ secrets.SSH_DEV_PRIVATE_KEY }}
         run: |
-          # 1. 准备私钥文件
+          # 1. 准备私钥
           echo "$SSH_KEY" > private_key
           chmod 600 private_key
           
-          # 2. 确保远程目录存在（预防新服务器路径缺失）
+          # 2. 确保阿里云目标目录存在
           ssh -i private_key -o StrictHostKeyChecking=no root@47.121.133.169 "mkdir -p /workspace/website"
           
-          # 3. 使用原生 SCP 上传
-          # -v 模式在出错时会提供极其详细的连接信息
+          # 3. 原生 SCP 传输（避开插件 status 1 错误）
           scp -v -i private_key -o StrictHostKeyChecking=no deploy.tar.gz root@47.121.133.169:/workspace/website/
           
-          # 4. 远程执行解压、安装及启动
-          # 使用 << 'EOF' 可以批量发送指令，且不会在本地解析变量
+          # 4. 远程执行逻辑（参考你的生产环境优化版）
           ssh -i private_key -o StrictHostKeyChecking=no root@47.121.133.169 << 'EOF'
-            set -e  # 脚本出错立即停止
+            set -e
             cd /workspace/website
             
-            echo "解压文件中..."
-            tar -xzf deploy.tar.gz
-            rm -f deploy.tar.gz
+            # 解压并清理
+            tar -xzf deploy.tar.gz --overwrite
+            rm deploy.tar.gz
             
-            echo "安装生产依赖 (针对低配服务器优化)..."
-            # --no-audit 和 --no-fund 可以节省内存和时间
-            npm ci --omit=dev --legacy-peer-deps --no-audit --no-fund
+            # 加载环境变量（参考你的 NVM 逻辑，防止找不到 npm/pm2）
+            export NVM_DIR="$HOME/.nvm"
+            [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+            export PATH=$PATH:/usr/local/bin  # 补强路径
             
-            echo "启动 PM2 服务..."
-            (pm2 reload ecosystem.config.cjs --only website) || pm2 start ecosystem.config.cjs
+            # 安装生产依赖
+            npm install --omit=dev --legacy-peer-deps --no-audit
+            
+            # PM2 智能重启逻辑（完全沿用你的生产逻辑）
+            if pm2 describe website > /dev/null 2>&1; then
+              echo "Restarting existing process..."
+              pm2 restart website --update-env
+            else
+              echo "Starting new process..."
+              # 优先使用 ecosystem 启动，如果没有则使用 npm start
+              if [ -f "ecosystem.config.cjs" ]; then
+                pm2 start ecosystem.config.cjs --only website
+              else
+                pm2 start npm --name "website" -- start
+              fi
+            fi
+            
             pm2 save
+            # 只有 Nginx 配置文件存在时才尝试 reload
+            [ -f /etc/nginx/nginx.conf ] && nginx -t && systemctl reload nginx
             
-            echo "检查 Nginx 配置..."
-            nginx -t && systemctl reload nginx
-            
-            echo "✅ 部署完成！"
+            echo "✅ 测试环境部署成功！"
           EOF
           
-          # 5. 清理本地私钥
           rm -f private_key
