@@ -15,7 +15,7 @@ jobs:
 
       - name: Create .env file
         run: |
-          echo "${{ secrets.ENV_CONTENT }}" > .env
+          echo "${{ secrets.DEV_ENV_CONTENT }}" > .env
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -42,8 +42,8 @@ jobs:
         with:
           host: 47.121.133.169
           username: root
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          passphrase: ${{ secrets.SSH_PASSPHRASE }}
+          key: ${{ secrets.SSH_DEV_PRIVATE_KEY }}
+          passphrase: ${{ secrets.SSH_DEV_PASSPHRASE }}
           source: "deploy.tar.gz"
           target: "/workspace/website/"
 
@@ -53,8 +53,8 @@ jobs:
         with:
           host: 47.121.133.169
           username: root
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          passphrase: ${{ secrets.SSH_PASSPHRASE }}
+          key: ${{ secrets.SSH_DEV_PRIVATE_KEY }}
+          passphrase: ${{ secrets.SSH_DEV_PASSPHRASE }}
           script: |
             cd /workspace/website
             tar -xzf deploy.tar.gz
