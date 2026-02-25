@@ -30,48 +30,48 @@ jobs:
           npm run build
 
       - name: Pack for deploy
-        # 严格执行你 2月14日成功过的路径逻辑
+        # 这里的打包不包含 node_modules，减小传输体积
         run: |
-          tar -czf /tmp/deploy.tar.gz --exclude=node_modules --exclude=.git --exclude=out .
-          mv /tmp/deploy.tar.gz .
+          tar -czf deploy.tar.gz --exclude=node_modules --exclude=.git --exclude=out .
 
-      # 新增：强制初始化阿里云上的目录，确保权限是 root 的
-      - name: Pre-setup Remote Directory
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: 47.121.133.169
-          username: root
-          key: ${{ secrets.SSH_DEV_PRIVATE_KEY }}
-          passphrase: ${{ secrets.SSH_DEV_PASSPHRASE }}
-          script: |
-            mkdir -p /workspace/website/
-            chown -R root:root /workspace/website/
-
-      - name: Deploy to Server via SCP
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: 47.121.133.169
-          username: root
-          key: ${{ secrets.SSH_DEV_PRIVATE_KEY }}
-          passphrase: ${{ secrets.SSH_DEV_PASSPHRASE }}
-          source: "deploy.tar.gz"
-          target: "/workspace/website/"
-          overwrite: true
-          debug: true # 开启后，如果报错，日志会显示具体原因
-
-      - name: Extract and Start on Server
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: 47.121.133.169
-          username: root
-          key: ${{ secrets.SSH_DEV_PRIVATE_KEY }}
-          passphrase: ${{ secrets.SSH_DEV_PASSPHRASE }}
-          script: |
+      - name: Native Upload and Deploy via SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_DEV_PRIVATE_KEY }}
+        run: |
+          # 1. 准备私钥文件
+          echo "$SSH_KEY" > private_key
+          chmod 600 private_key
+          
+          # 2. 确保远程目录存在（预防新服务器路径缺失）
+          ssh -i private_key -o StrictHostKeyChecking=no root@47.121.133.169 "mkdir -p /workspace/website"
+          
+          # 3. 使用原生 SCP 上传
+          # -v 模式在出错时会提供极其详细的连接信息
+          scp -v -i private_key -o StrictHostKeyChecking=no deploy.tar.gz root@47.121.133.169:/workspace/website/
+          
+          # 4. 远程执行解压、安装及启动
+          # 使用 << 'EOF' 可以批量发送指令，且不会在本地解析变量
+          ssh -i private_key -o StrictHostKeyChecking=no root@47.121.133.169 << 'EOF'
+            set -e  # 脚本出错立即停止
             cd /workspace/website
+            
+            echo "解压文件中..."
             tar -xzf deploy.tar.gz
-            # 这里的依赖安装如果报错，通常是内存不足，可以加 --prefer-offline
-            npm ci --omit=dev --legacy-peer-deps
-            # 重启测试环境服务
-            (pm2 reload ecosystem.config.cjs --only website 2>/dev/null) || pm2 start ecosystem.config.cjs
+            rm -f deploy.tar.gz
+            
+            echo "安装生产依赖 (针对低配服务器优化)..."
+            # --no-audit 和 --no-fund 可以节省内存和时间
+            npm ci --omit=dev --legacy-peer-deps --no-audit --no-fund
+            
+            echo "启动 PM2 服务..."
+            (pm2 reload ecosystem.config.cjs --only website) || pm2 start ecosystem.config.cjs
             pm2 save
+            
+            echo "检查 Nginx 配置..."
             nginx -t && systemctl reload nginx
+            
+            echo "✅ 部署完成！"
+          EOF
+          
+          # 5. 清理本地私钥
+          rm -f private_key
