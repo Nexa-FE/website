@@ -29,11 +29,19 @@ jobs:
           npm install --legacy-peer-deps
           npm run build
 
-      # 核心修复：添加 --exclude=deploy.tar.gz 
-      # 并在命令后添加 [ $? -eq 1 ] 处理可能存在的非致命文件变动警告
       - name: Pack for deploy
-        run: |
-          tar -czf deploy.tar.gz -C . --exclude=deploy.tar.gz --exclude=node_modules --exclude=.git --exclude=out . || [ $? -eq 1 ]
+        # 排除自身，并处理 tar 的返回值 1 (file changed warning)
+        run: tar -czf deploy.tar.gz -C . --exclude=deploy.tar.gz --exclude=node_modules --exclude=.git --exclude=out . || [ $? -eq 1 ]
+
+      # 关键步骤：在 SCP 之前确保远程目录存在且权限正确
+      - name: Pre-create target directory
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: 47.121.133.169
+          username: root
+          key: ${{ secrets.SSH_DEV_PRIVATE_KEY }}
+          passphrase: ${{ secrets.SSH_DEV_PASSPHRASE }}
+          script: mkdir -p /workspace/website/
 
       - name: Deploy to Server via SCP
         uses: appleboy/scp-action@v0.1.7
@@ -46,6 +54,8 @@ jobs:
           target: "/workspace/website/"
           timeout: 60s
           overwrite: true
+          # 建议尝试：如果还是失败，可以将 target 改为 "/tmp"，然后在 SSH 步骤里 mv 过去
+          # rm: true # 如果你希望上传前清空目标文件夹中的同名文件
 
       - name: Extract and Start on Server
         uses: appleboy/ssh-action@v1.0.3
@@ -58,7 +68,6 @@ jobs:
             cd /workspace/website
             tar -xzf deploy.tar.gz
             npm ci --omit=dev --legacy-peer-deps
-            # 尝试重启，如果失败则启动
             (pm2 reload ecosystem.config.cjs --only website 2>/dev/null) || pm2 start ecosystem.config.cjs
             pm2 save
             nginx -t && systemctl reload nginx
