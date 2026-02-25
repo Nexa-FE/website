@@ -1,4 +1,4 @@
-name: Remote Deploy (Dev)
+name: Remote Deploy (Dev/Test)
 
 on:
   push:
@@ -30,11 +30,13 @@ jobs:
           npm run build
 
       - name: Pack for deploy
-        # 排除自身，并允许 tar 报告文件变动警告 (exit 1)
-        run: tar -czf deploy.tar.gz -C . --exclude=deploy.tar.gz --exclude=node_modules --exclude=.git --exclude=out . || [ $? -eq 1 ]
+        # 严格执行你 2月14日成功过的路径逻辑
+        run: |
+          tar -czf /tmp/deploy.tar.gz --exclude=node_modules --exclude=.git --exclude=out .
+          mv /tmp/deploy.tar.gz .
 
-      # 修复步骤 1：手动确保远程目录存在，并清理旧的压缩包（防止权限或冲突）
-      - name: Prepare Remote Server
+      # 新增：强制初始化阿里云上的目录，确保权限是 root 的
+      - name: Pre-setup Remote Directory
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: 47.121.133.169
@@ -43,9 +45,8 @@ jobs:
           passphrase: ${{ secrets.SSH_DEV_PASSPHRASE }}
           script: |
             mkdir -p /workspace/website/
-            rm -f /workspace/website/deploy.tar.gz
+            chown -R root:root /workspace/website/
 
-      # 修复步骤 2：使用极简 SCP 配置
       - name: Deploy to Server via SCP
         uses: appleboy/scp-action@v0.1.7
         with:
@@ -55,11 +56,8 @@ jobs:
           passphrase: ${{ secrets.SSH_DEV_PASSPHRASE }}
           source: "deploy.tar.gz"
           target: "/workspace/website/"
-          timeout: 60s
           overwrite: true
-          # 关键提示：scp-action 内部会把 source 里的路径也带过去
-          # 如果报错持续，尝试加下面这行：
-          strip_components: 0 
+          debug: true # 开启后，如果报错，日志会显示具体原因
 
       - name: Extract and Start on Server
         uses: appleboy/ssh-action@v1.0.3
@@ -70,14 +68,10 @@ jobs:
           passphrase: ${{ secrets.SSH_DEV_PASSPHRASE }}
           script: |
             cd /workspace/website
-            # 确保在解压前文件确实存在
-            if [ -f "deploy.tar.gz" ]; then
-              tar -xzf deploy.tar.gz
-              npm ci --omit=dev --legacy-peer-deps
-              (pm2 reload ecosystem.config.cjs --only website 2>/dev/null) || pm2 start ecosystem.config.cjs
-              pm2 save
-              nginx -t && systemctl reload nginx
-            else
-              echo "Error: deploy.tar.gz not found!"
-              exit 1
-            fi
+            tar -xzf deploy.tar.gz
+            # 这里的依赖安装如果报错，通常是内存不足，可以加 --prefer-offline
+            npm ci --omit=dev --legacy-peer-deps
+            # 重启测试环境服务
+            (pm2 reload ecosystem.config.cjs --only website 2>/dev/null) || pm2 start ecosystem.config.cjs
+            pm2 save
+            nginx -t && systemctl reload nginx
