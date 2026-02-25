@@ -29,11 +29,12 @@ jobs:
           npm install --legacy-peer-deps
           npm run build
 
-      # 只加这1行关键修复：打包到固定目录，避开文件变动
+      # 核心修复：添加 --exclude=deploy.tar.gz 
+      # 并在命令后添加 [ $? -eq 1 ] 处理可能存在的非致命文件变动警告
       - name: Pack for deploy
-        run: tar -czf deploy.tar.gz -C . --exclude=node_modules --exclude=.git --exclude=out .
+        run: |
+          tar -czf deploy.tar.gz -C . --exclude=deploy.tar.gz --exclude=node_modules --exclude=.git --exclude=out . || [ $? -eq 1 ]
 
-      # 换回你最初能用的 SCP Action，只加2个关键参数
       - name: Deploy to Server via SCP
         uses: appleboy/scp-action@v0.1.7
         with:
@@ -43,10 +44,9 @@ jobs:
           passphrase: ${{ secrets.SSH_DEV_PASSPHRASE }}
           source: "deploy.tar.gz"
           target: "/workspace/website/"
-          timeout: 60s          # 只加：延长超时
-          overwrite: true       # 只加：强制覆盖
+          timeout: 60s
+          overwrite: true
 
-      # 完全还原你最初的服务器脚本，一个字不改
       - name: Extract and Start on Server
         uses: appleboy/ssh-action@v1.0.3
         with:
@@ -58,6 +58,7 @@ jobs:
             cd /workspace/website
             tar -xzf deploy.tar.gz
             npm ci --omit=dev --legacy-peer-deps
+            # 尝试重启，如果失败则启动
             (pm2 reload ecosystem.config.cjs --only website 2>/dev/null) || pm2 start ecosystem.config.cjs
             pm2 save
             nginx -t && systemctl reload nginx
