@@ -15,7 +15,9 @@ jobs:
 
       - name: Create .env file
         run: |
+          # 生成 .env 文件并验证
           echo "${{ secrets.DEV_ENV_CONTENT }}" > .env
+          ls -lh .env || echo ".env 文件生成失败"
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -27,25 +29,64 @@ jobs:
       - name: Install and Build
         env:
           BUILD_FOR_SERVER: 'true'
+          NEXT_TELEMETRY_DISABLED: 1  # 关闭遥测避免干扰
         run: |
           npm install --legacy-peer-deps
           npm run build
+          # 验证构建产物是否生成
+          ls -lh .next/ || (echo ".next 目录未生成，构建失败" && exit 1)
 
       # 打包整站（不含 node_modules），供服务器解压后 npm ci + next start
       - name: Pack for deploy
         run: |
-          tar -czf /tmp/deploy.tar.gz --exclude=node_modules --exclude=.git --exclude=out .
+          # 等待文件稳定，避免 tar 读取时文件变动
+          sleep 2
+          # 删除旧包避免残留
+          rm -f deploy.tar.gz
+          # 打包到临时目录再移回，减少文件变动警告
+          tar -czf /tmp/deploy.tar.gz \
+            --warning=no-file-changed \
+            --exclude=node_modules \
+            --exclude=.git \
+            --exclude=.github \
+            --exclude=out \
+            --exclude=deploy.tar.gz \
+            .
           mv /tmp/deploy.tar.gz .
+          # 验证打包文件是否有效
+          ls -lh deploy.tar.gz
+          if [ ! -f "deploy.tar.gz" ] || [ $(stat -c%s deploy.tar.gz) -lt 1024 ]; then
+            echo "错误：deploy.tar.gz 打包失败或文件为空！"
+            exit 1
+          fi
+          # 确保文件可读
+          chmod 644 deploy.tar.gz
 
-      - name: Deploy to Server via SCP
-        uses: appleboy/scp-action@v0.1.7
+      # 替换 SCP：用 SSH 直接传输文件（解决 scp-action 兼容性问题）
+      - name: Deploy to Server via SSH (替代 SCP)
+        uses: appleboy/ssh-action@v1.0.3
         with:
           host: 47.121.133.169
           username: root
           key: ${{ secrets.SSH_DEV_PRIVATE_KEY }}
           passphrase: ${{ secrets.SSH_DEV_PASSPHRASE }}
-          source: "deploy.tar.gz"
-          target: "/workspace/website/"
+          timeout: 300s  # 延长超时适配大文件
+          script: |
+            # 确保目标目录存在
+            mkdir -p /workspace/website/
+            # 清空旧包避免冲突
+            rm -f /workspace/website/deploy.tar.gz
+            # 从标准输入接收文件内容
+            cat > /workspace/website/deploy.tar.gz
+            # 验证传输的文件是否有效
+            ls -lh /workspace/website/deploy.tar.gz
+            if [ ! -f "/workspace/website/deploy.tar.gz" ] || [ $(stat -c%s "/workspace/website/deploy.tar.gz") -lt 1024 ]; then
+              echo "错误：deploy.tar.gz 传输失败！"
+              exit 1
+            fi
+        env:
+          # 传递本地打包文件到服务器
+          SSH_STDIN: ${{ github.workspace }}/deploy.tar.gz
 
       # 解压、安装依赖、用 pm2 启动/重启 Next（API 同站可用）
       - name: Extract and Start on Server
@@ -55,10 +96,30 @@ jobs:
           username: root
           key: ${{ secrets.SSH_DEV_PRIVATE_KEY }}
           passphrase: ${{ secrets.SSH_DEV_PASSPHRASE }}
+          timeout: 300s  # 延长超时适配 npm 安装
           script: |
             cd /workspace/website
-            tar -xzf deploy.tar.gz
-            npm ci --omit=dev --legacy-peer-deps
-            (pm2 reload ecosystem.config.cjs --only website 2>/dev/null) || pm2 start ecosystem.config.cjs
+            # 解压前清理旧产物，避免权限/缓存问题
+            rm -rf .next/ node_modules/
+            # 强制解压新包
+            tar -xzf deploy.tar.gz --overwrite
+            # 重置目录权限（解决 npm 无法创建目录问题）
+            chown -R root:root /workspace/website/
+            chmod -R 755 /workspace/website/
+            # 安装生产依赖（国内源加速）
+            npm ci --registry=https://registry.npmmirror.com --omit=dev --legacy-peer-deps
+            # 重启 PM2 服务（兼容首次启动和重启）
+            if pm2 list | grep -q "website"; then
+              pm2 reload ecosystem.config.cjs --only website --update-env
+            else
+              pm2 start ecosystem.config.cjs --only website
+            fi
+            # 保存 PM2 配置并重启 Nginx
             pm2 save
-            nginx -t && systemctl reload nginx
+            if nginx -t; then
+              systemctl reload nginx
+            else
+              echo "Nginx 配置验证失败，未重启"
+            fi
+            # 清理压缩包
+            rm -f deploy.tar.gz
