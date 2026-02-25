@@ -33,7 +33,7 @@ jobs:
       - name: Pack for deploy
         # 参考你的生产配置：只打包必要文件，减小体积
         run: |
-          tar -czf deploy.tar.gz .next .env package.json package-lock.json ecosystem.config.cjs next.config.ts src public
+          tar -czf deploy.tar.gz .next .env package.json package-lock.json ecosystem.config.cjs next.config.ts src
 
       - name: Native Upload and Deploy via SSH
         env:
