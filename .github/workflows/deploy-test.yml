@@ -56,6 +56,10 @@ jobs:
           source: "deploy.tar.gz"
           target: "/workspace/website/"
           overwrite: true
+          # 关键点：将超时时间从默认的 30s 延长到 5m，给低配服务器解压时间
+          timeout: 300s
+          # 增加指令超时时间
+          command_timeout: 10m
 
       - name: Extract and Start on Server
         uses: appleboy/ssh-action@v1.0.3
