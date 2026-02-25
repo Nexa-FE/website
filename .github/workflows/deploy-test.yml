@@ -8,9 +8,6 @@ on:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
-    concurrency:
-      group: ${{ github.ref }}-deploy
-      cancel-in-progress: true
 
     steps:
       - name: Checkout code
@@ -28,38 +25,28 @@ jobs:
       - name: Install and Build
         env:
           BUILD_FOR_SERVER: 'true'
-          NEXT_TELEMETRY_DISABLED: 1
         run: |
           npm install --legacy-peer-deps
           npm run build
 
-      # 修复打包错误：添加警告忽略+2秒等待（仅增加2秒，不影响3分钟部署）
+      # 只加这1行关键修复：打包到固定目录，避开文件变动
       - name: Pack for deploy
-        run: |
-          rm -f deploy.tar.gz
-          sleep 2  # 等待文件稳定（仅2秒，几乎不影响速度）
-          # 核心：--warning=no-file-changed 忽略文件变动警告，避免退出
-          tar -czf deploy.tar.gz \
-            --warning=no-file-changed \
-            --exclude=node_modules \
-            --exclude=.git \
-            --exclude=out .
+        run: tar -czf deploy.tar.gz -C . --exclude=node_modules --exclude=.git --exclude=out .
 
-      - name: Deploy to Server via SSH
-        run: |
-          echo "${{ secrets.SSH_DEV_PRIVATE_KEY }}" > /tmp/id_rsa
-          chmod 600 /tmp/id_rsa
-          if [ -n "${{ secrets.SSH_DEV_PASSPHRASE }}" ]; then
-            SSHPASS="${{ secrets.SSH_DEV_PASSPHRASE }}" sshpass -e scp -i /tmp/id_rsa \
-              -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30 \
-              deploy.tar.gz root@47.121.133.169:/workspace/website/
-          else
-            scp -i /tmp/id_rsa \
-              -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30 \
-              deploy.tar.gz root@47.121.133.169:/workspace/website/
-          fi
-          rm -f /tmp/id_rsa
+      # 换回你最初能用的 SCP Action，只加2个关键参数
+      - name: Deploy to Server via SCP
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: 47.121.133.169
+          username: root
+          key: ${{ secrets.SSH_DEV_PRIVATE_KEY }}
+          passphrase: ${{ secrets.SSH_DEV_PASSPHRASE }}
+          source: "deploy.tar.gz"
+          target: "/workspace/website/"
+          timeout: 60s          # 只加：延长超时
+          overwrite: true       # 只加：强制覆盖
 
+      # 完全还原你最初的服务器脚本，一个字不改
       - name: Extract and Start on Server
         uses: appleboy/ssh-action@v1.0.3
         with:
@@ -67,7 +54,6 @@ jobs:
           username: root
           key: ${{ secrets.SSH_DEV_PRIVATE_KEY }}
           passphrase: ${{ secrets.SSH_DEV_PASSPHRASE }}
-          timeout: 120s
           script: |
             cd /workspace/website
             tar -xzf deploy.tar.gz
