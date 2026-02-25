@@ -62,33 +62,37 @@ jobs:
           # 确保文件可读
           chmod 644 deploy.tar.gz
 
-      # 替换 SCP：用 SSH 直接传输文件（解决 scp-action 兼容性问题）
-      - name: Deploy to Server via SSH (替代 SCP)
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: 47.121.133.169
-          username: root
-          key: ${{ secrets.SSH_DEV_PRIVATE_KEY }}
-          passphrase: ${{ secrets.SSH_DEV_PASSPHRASE }}
-          timeout: 300s  # 延长超时适配大文件
-          script: |
-            # 确保目标目录存在
-            mkdir -p /workspace/website/
-            # 清空旧包避免冲突
-            rm -f /workspace/website/deploy.tar.gz
-            # 从标准输入接收文件内容
-            cat > /workspace/website/deploy.tar.gz
-            # 验证传输的文件是否有效
-            ls -lh /workspace/website/deploy.tar.gz
-            if [ ! -f "/workspace/website/deploy.tar.gz" ] || [ $(stat -c%s "/workspace/website/deploy.tar.gz") -lt 1024 ]; then
-              echo "错误：deploy.tar.gz 传输失败！"
-              exit 1
-            fi
-        env:
-          # 传递本地打包文件到服务器
-          SSH_STDIN: ${{ github.workspace }}/deploy.tar.gz
+      # 核心修复：用原生 scp 命令传输（避开 action 兼容性问题）
+      - name: Deploy to Server via Native SCP
+        run: |
+          # 1. 创建临时私钥文件（权限必须为 600）
+          echo "${{ secrets.SSH_DEV_PRIVATE_KEY }}" > /tmp/id_rsa
+          chmod 600 /tmp/id_rsa
+          
+          # 2. 处理私钥密码（如果有）
+          if [ -n "${{ secrets.SSH_DEV_PASSPHRASE }}" ]; then
+            # 用 sshpass 传递密码（先安装）
+            apt-get update && apt-get install -y sshpass
+            SSHPASS="${{ secrets.SSH_DEV_PASSPHRASE }}" sshpass -e scp \
+              -i /tmp/id_rsa \
+              -o StrictHostKeyChecking=no \
+              -o ConnectTimeout=60 \
+              deploy.tar.gz \
+              root@47.121.133.169:/workspace/website/
+          else
+            # 无密码直接传输
+            scp \
+              -i /tmp/id_rsa \
+              -o StrictHostKeyChecking=no \
+              -o ConnectTimeout=60 \
+              deploy.tar.gz \
+              root@47.121.133.169:/workspace/website/
+          fi
+          
+          # 3. 清理临时私钥
+          rm -f /tmp/id_rsa
 
-      # 解压、安装依赖、用 pm2 启动/重启 Next（API 同站可用）
+      # 解压、安装依赖、用 pm2 启动/重启 Next
       - name: Extract and Start on Server
         uses: appleboy/ssh-action@v1.0.3
         with:
@@ -98,6 +102,13 @@ jobs:
           passphrase: ${{ secrets.SSH_DEV_PASSPHRASE }}
           timeout: 300s  # 延长超时适配 npm 安装
           script: |
+            # 先验证传输的文件是否有效
+            ls -lh /workspace/website/deploy.tar.gz
+            if [ ! -f "/workspace/website/deploy.tar.gz" ] || [ $(stat -c%s "/workspace/website/deploy.tar.gz") -lt 1024 ]; then
+              echo "错误：deploy.tar.gz 为空或不存在！"
+              exit 1
+            fi
+            
             cd /workspace/website
             # 解压前清理旧产物，避免权限/缓存问题
             rm -rf .next/ node_modules/
