@@ -1,0 +1,41 @@
+@import './utils.scss';
+
+$sizeArr: 12, 16, 20, 24, 32;
+
+$wArr: 56, 60, 148, 200;
+
+$hArr: 1, 4, 40, 48, 60;
+
+
+@each $size in $sizeArr {
+  @include media('mobile') {
+    .mobile\:vw-w-#{$size} {
+      width: mvw(#{$size});
+    }
+
+    .mobile\:vw-h-#{$size} {
+      height: mvw(#{$size});
+    }
+
+    .mobile\:vw-size-#{$size} {
+      width: mvw(#{$size});
+      height: mvw(#{$size});
+    }
+  }
+}
+
+@each $w in $wArr {
+  @include media('mobile') {
+    .mobile\:vw-w-#{$w} {
+      width: mvw(#{$w});
+    }
+  }
+}
+
+@each $h in $hArr {
+  @include media('mobile') {
+    .mobile\:vw-h-#{$h} {
+      height: mvw(#{$h});
+    }
+  }
+}

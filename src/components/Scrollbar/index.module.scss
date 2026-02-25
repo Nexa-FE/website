@@ -1,0 +1,23 @@
+@import '@/styles/utils';
+
+.scrollbars {
+  /* Firefox (标准属性) */
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  overflow: auto;
+  transition: scrollbar-color 0.3s ease-in-out;
+
+  &:hover {
+    scrollbar-color: rgba(white, 0.16) transparent;
+  }
+
+  /* Chrome, Safari, Edge */
+  &::-webkit-scrollbar {
+    width: 2px;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: rgba(white, 0.08);
+    border-radius: 10px;
+  }
+}
