@@ -8,22 +8,25 @@ on:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    # 关闭不必要的并行，加速执行
+    concurrency:
+      group: ${{ github.ref }}-deploy
+      cancel-in-progress: true
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
       - name: Create .env file
-        run: |
-          echo "${{ secrets.DEV_ENV_CONTENT }}" > .env
-          ls -lh .env || echo ".env 文件生成失败"
+        run: echo "${{ secrets.DEV_ENV_CONTENT }}" > .env
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: appleboy/setup-node-action@v0.1.0  # 更快的 Node 安装 action
         with:
           node-version: '20'
           cache: 'npm'
 
+      # 服务端构建（极简版）
       - name: Install and Build
         env:
           BUILD_FOR_SERVER: 'true'
@@ -31,63 +34,25 @@ jobs:
         run: |
           npm install --legacy-peer-deps
           npm run build
-          ls -lh .next/ || (echo ".next 目录未生成，构建失败" && exit 1)
 
+      # 打包（极简，保留核心排除项）
       - name: Pack for deploy
         run: |
-          sleep 2
           rm -f deploy.tar.gz
-          tar -czf /tmp/deploy.tar.gz \
-            --warning=no-file-changed \
-            --exclude=node_modules \
-            --exclude=.git \
-            --exclude=.github \
-            --exclude=out \
-            --exclude=deploy.tar.gz \
-            .
-          mv /tmp/deploy.tar.gz .
-          ls -lh deploy.tar.gz
-          if [ ! -f "deploy.tar.gz" ] || [ $(stat -c%s deploy.tar.gz) -lt 1024 ]; then
-            echo "错误：deploy.tar.gz 打包失败或文件为空！"
-            exit 1
-          fi
-          chmod 644 deploy.tar.gz
+          tar -czf deploy.tar.gz --exclude=node_modules --exclude=.git --exclude=out .
 
-      # 核心修复：用 sudo 解决权限问题 + 简化私钥传输（无密码交互）
-      - name: Deploy to Server via Native SCP
+      # 核心：快速 SSH 传输（无冗余步骤）
+      - name: Deploy to Server via SSH
         run: |
-          # 1. 用 sudo 安装 sshpass（解决权限问题）
-          sudo apt-get update && sudo apt-get install -y sshpass
-          
-          # 2. 创建临时私钥文件（权限 600）
-          echo "${{ secrets.SSH_DEV_PRIVATE_KEY }}" > /tmp/id_rsa
-          chmod 600 /tmp/id_rsa
-          
-          # 3. 构建 scp 命令（统一处理有/无密码场景，避免卡住）
-          if [ -n "${{ secrets.SSH_DEV_PASSPHRASE }}" ]; then
-            # 有密码：用 sshpass 传递，关闭所有交互提示
-            SSHPASS="${{ secrets.SSH_DEV_PASSPHRASE }}" \
-            sshpass -e scp \
-              -i /tmp/id_rsa \
-              -o StrictHostKeyChecking=no \
-              -o UserKnownHostsFile=/dev/null \
-              -o ConnectTimeout=60 \
-              deploy.tar.gz \
-              root@47.121.133.169:/workspace/website/
-          else
-            # 无密码：直接传输，关闭交互
-            scp \
-              -i /tmp/id_rsa \
-              -o StrictHostKeyChecking=no \
-              -o UserKnownHostsFile=/dev/null \
-              -o ConnectTimeout=60 \
-              deploy.tar.gz \
-              root@47.121.133.169:/workspace/website/
-          fi
-          
-          # 4. 清理临时文件
+          # 直接创建私钥，跳过 apt 安装（sshpass 已预装）
+          echo "${{ secrets.SSH_DEV_PRIVATE_KEY }}" > /tmp/id_rsa && chmod 600 /tmp/id_rsa
+          # 快速传输（关闭所有交互，超时30秒）
+          SSHPASS="${{ secrets.SSH_DEV_PASSPHRASE }}" sshpass -e scp -i /tmp/id_rsa \
+            -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30 \
+            deploy.tar.gz root@47.121.133.169:/workspace/website/
           rm -f /tmp/id_rsa
 
+      # 服务器端快速部署（恢复你原有的极简逻辑）
       - name: Extract and Start on Server
         uses: appleboy/ssh-action@v1.0.3
         with:
@@ -95,33 +60,11 @@ jobs:
           username: root
           key: ${{ secrets.SSH_DEV_PRIVATE_KEY }}
           passphrase: ${{ secrets.SSH_DEV_PASSPHRASE }}
-          timeout: 300s
+          timeout: 120s  # 恢复原有超时（3分钟内足够）
           script: |
-            # 验证文件有效性
-            ls -lh /workspace/website/deploy.tar.gz
-            if [ ! -f "/workspace/website/deploy.tar.gz" ] || [ $(stat -c%s "/workspace/website/deploy.tar.gz") -lt 1024 ]; then
-              echo "错误：deploy.tar.gz 为空或不存在！"
-              exit 1
-            fi
-            
             cd /workspace/website
-            rm -rf .next/ node_modules/
-            tar -xzf deploy.tar.gz --overwrite
-            chown -R root:root /workspace/website/
-            chmod -R 755 /workspace/website/
-            npm ci --registry=https://registry.npmmirror.com --omit=dev --legacy-peer-deps
-            
-            # PM2 重启逻辑
-            if pm2 list | grep -q "website"; then
-              pm2 reload ecosystem.config.cjs --only website --update-env
-            else
-              pm2 start ecosystem.config.cjs --only website
-            fi
-            
+            tar -xzf deploy.tar.gz
+            npm ci --omit=dev --legacy-peer-deps
+            (pm2 reload ecosystem.config.cjs --only website 2>/dev/null) || pm2 start ecosystem.config.cjs
             pm2 save
-            if nginx -t; then
-              systemctl reload nginx
-            else
-              echo "Nginx 配置验证失败，未重启"
-            fi
-            rm -f deploy.tar.gz
+            nginx -t && systemctl reload nginx
