@@ -31,46 +31,49 @@ jobs:
           npm run build
 
       - name: Pack for deploy
+        # 兼容 public 目录缺失的情况，并只打包必要产物
         run: |
           mkdir -p public
           tar -czf deploy.tar.gz .next .env package.json package-lock.json ecosystem.config.cjs next.config.ts public
 
-      # 核心修复：专门处理带 Passphrase 的私钥
-      - name: Install SSH Key with Passphrase
+      # 核心修复：解密并安装带 Passphrase 的私钥
+      - name: Install SSH Key
         uses: shimataro/ssh-key-action@v2
         with:
           key: ${{ secrets.SSH_DEV_PRIVATE_KEY }}
           passphrase: ${{ secrets.SSH_DEV_PASSPHRASE }}
-          known_hosts: "unimportant" # 后面会用 -o StrictHostKeyChecking=no 绕过
-          if_key_exists: replace
+          known_hosts: "unimportant" # 后面会强制跳过 host 检查
 
       - name: Native Upload and Deploy via SSH
         run: |
           # 1. 确保远程目录存在
           ssh -o StrictHostKeyChecking=no root@47.121.133.169 "mkdir -p /workspace/website"
           
-          # 2. 原生 SCP 传输
+          # 2. 原生 SCP 传输 (此时已自动使用 Agent 中的解密私钥)
           scp -v -o StrictHostKeyChecking=no deploy.tar.gz root@47.121.133.169:/workspace/website/
           
-          # 3. 远程执行逻辑（参考生产环境优化版）
+          # 3. 远程执行逻辑
           ssh -o StrictHostKeyChecking=no root@47.121.133.169 << 'EOF'
             set -e
             cd /workspace/website
             
+            # 解压并覆盖
             tar -xzf deploy.tar.gz --overwrite
-            rm deploy.tar.gz
+            rm -f deploy.tar.gz
             
-            # 加载环境变量
+            # 环境变量加载（参考生产环境配置）
             export NVM_DIR="$HOME/.nvm"
             [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
             
-            # 低配服务器安装优化
+            # 安装生产依赖
             npm install --omit=dev --legacy-peer-deps --no-audit
             
-            # PM2 逻辑
+            # PM2 智能重启
             if pm2 describe website > /dev/null 2>&1; then
+              echo "Restarting existing process..."
               pm2 restart website --update-env
             else
+              echo "Starting new process..."
               if [ -f "ecosystem.config.cjs" ]; then
                 pm2 start ecosystem.config.cjs --only website
               else
