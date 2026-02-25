@@ -1,4 +1,4 @@
-name: Remote Deploy
+name: Remote Deploy (Dev)
 
 on:
   push:
@@ -16,6 +16,7 @@ jobs:
       - name: Create .env file
         run: |
           echo "${{ secrets.DEV_ENV_CONTENT }}" > .env
+          ls -lh .env
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -26,27 +27,28 @@ jobs:
       - name: Install and Build
         env:
           BUILD_FOR_SERVER: 'true'
+          NEXT_TELEMETRY_DISABLED: 1
         run: |
           npm install --legacy-peer-deps
-          # 这里生成最新的编译产物到 .next 文件夹
           npm run build
+          ls -lh .next/ || echo ".next 目录未生成！"
 
-      # 步骤 2: 打包（采用通用排除法，确保不会漏掉任何文件，除非显式排除）
       - name: Pack for deploy
         run: |
-          # 1. 使用 --exclude 排除不需要的大文件夹
-          # 2. . 表示当前目录下的所有东西（包括 .next 和 .env）
-          tar -czf /tmp/deploy.tar.gz \
+          rm -f deploy.tar.gz
+          tar -czf deploy.tar.gz \
             --exclude=node_modules \
             --exclude=.git \
             --exclude=.github \
             --exclude=out \
+            --exclude=deploy.tar.gz \
             .
-          
-          # 3. 将打好的包移回当前目录准备上传
-          mv /tmp/deploy.tar.gz .
+          ls -lh deploy.tar.gz
+          if [ ! -f "deploy.tar.gz" ]; then
+            echo "错误：deploy.tar.gz 打包失败！"
+            exit 1
+          fi
 
-      # 步骤 3: 传输到服务器
       - name: Deploy to Server via SCP
         uses: appleboy/scp-action@v0.1.7
         with:
@@ -55,9 +57,11 @@ jobs:
           key: ${{ secrets.SSH_DEV_PRIVATE_KEY }}
           passphrase: ${{ secrets.SSH_DEV_PASSPHRASE }}
           source: "deploy.tar.gz"
-          target: "/workspace/website/"
+          target: "/workspace/website/"  # 保留原目录
+          strip_components: 0
+          debug: true
+          timeout: 60s
 
-      # 步骤 4: 服务器解压、安装依赖、重启服务
       - name: Extract and Start on Server
         uses: appleboy/ssh-action@v1.0.3
         with:
@@ -65,20 +69,35 @@ jobs:
           username: root
           key: ${{ secrets.SSH_DEV_PRIVATE_KEY }}
           passphrase: ${{ secrets.SSH_DEV_PASSPHRASE }}
+          debug: true
+          timeout: 120s
           script: |
-            cd /workspace/website
-            
-            # 强力清理旧的构建产物，防止“代码不更新”
-            rm -rf .next
+            # 核心：部署前先彻底清空目录（保留备份逻辑）
+            cd /workspace/website/
+            # 备份关键配置（防止打包文件缺失）
+            cp ecosystem.config.cjs package.json package-lock.json .env /tmp/ 2>/dev/null || true
+            # 强制删除所有文件（包括损坏的 node_modules）
+            rm -rf * .next node_modules .env.*
+            # 恢复关键配置
+            cp /tmp/ecosystem.config.cjs /tmp/package.json /tmp/package-lock.json /tmp/.env ./ 2>/dev/null || true
             
             # 解压新包
-            tar -xzf deploy.tar.gz
+            tar -xzf deploy.tar.gz --overwrite
             
-            # 安装依赖（国内源）
+            # 终极权限重置（递归到所有子目录）
+            chown -R root:root /workspace/website/
+            chmod -R 777 /workspace/website/
+            
+            # 安装依赖（此时无任何权限阻碍）
             npm install --registry=https://registry.npmmirror.com --omit=dev --legacy-peer-deps
             
-            # 彻底重启 PM2
-            (pm2 restart ecosystem.config.cjs --only website --update-env) || pm2 start ecosystem.config.cjs
+            # 重启 PM2（保留原进程名）
+            if pm2 list | grep -q "website"; then
+              pm2 restart website --update-env
+            else
+              pm2 start ecosystem.config.cjs --name website
+            fi
             
             pm2 save
             nginx -t && systemctl reload nginx
+            rm -f deploy.tar.gz
