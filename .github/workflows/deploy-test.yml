@@ -31,48 +31,46 @@ jobs:
           npm run build
 
       - name: Pack for deploy
-        # 参考你的生产配置：只打包必要文件，减小体积
         run: |
-          tar -czf deploy.tar.gz .next .env package.json package-lock.json ecosystem.config.cjs next.config.ts src
+          mkdir -p public
+          tar -czf deploy.tar.gz .next .env package.json package-lock.json ecosystem.config.cjs next.config.ts public
+
+      # 核心修复：专门处理带 Passphrase 的私钥
+      - name: Install SSH Key with Passphrase
+        uses: shimataro/ssh-key-action@v2
+        with:
+          key: ${{ secrets.SSH_DEV_PRIVATE_KEY }}
+          passphrase: ${{ secrets.SSH_DEV_PASSPHRASE }}
+          known_hosts: "unimportant" # 后面会用 -o StrictHostKeyChecking=no 绕过
+          if_key_exists: replace
 
       - name: Native Upload and Deploy via SSH
-        env:
-          SSH_KEY: ${{ secrets.SSH_DEV_PRIVATE_KEY }}
         run: |
-          # 1. 准备私钥
-          echo "$SSH_KEY" > private_key
-          chmod 600 private_key
+          # 1. 确保远程目录存在
+          ssh -o StrictHostKeyChecking=no root@47.121.133.169 "mkdir -p /workspace/website"
           
-          # 2. 确保阿里云目标目录存在
-          ssh -i private_key -o StrictHostKeyChecking=no root@47.121.133.169 "mkdir -p /workspace/website"
+          # 2. 原生 SCP 传输
+          scp -v -o StrictHostKeyChecking=no deploy.tar.gz root@47.121.133.169:/workspace/website/
           
-          # 3. 原生 SCP 传输（避开插件 status 1 错误）
-          scp -v -i private_key -o StrictHostKeyChecking=no deploy.tar.gz root@47.121.133.169:/workspace/website/
-          
-          # 4. 远程执行逻辑（参考你的生产环境优化版）
-          ssh -i private_key -o StrictHostKeyChecking=no root@47.121.133.169 << 'EOF'
+          # 3. 远程执行逻辑（参考生产环境优化版）
+          ssh -o StrictHostKeyChecking=no root@47.121.133.169 << 'EOF'
             set -e
             cd /workspace/website
             
-            # 解压并清理
             tar -xzf deploy.tar.gz --overwrite
             rm deploy.tar.gz
             
-            # 加载环境变量（参考你的 NVM 逻辑，防止找不到 npm/pm2）
+            # 加载环境变量
             export NVM_DIR="$HOME/.nvm"
             [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-            export PATH=$PATH:/usr/local/bin  # 补强路径
             
-            # 安装生产依赖
+            # 低配服务器安装优化
             npm install --omit=dev --legacy-peer-deps --no-audit
             
-            # PM2 智能重启逻辑（完全沿用你的生产逻辑）
+            # PM2 逻辑
             if pm2 describe website > /dev/null 2>&1; then
-              echo "Restarting existing process..."
               pm2 restart website --update-env
             else
-              echo "Starting new process..."
-              # 优先使用 ecosystem 启动，如果没有则使用 npm start
               if [ -f "ecosystem.config.cjs" ]; then
                 pm2 start ecosystem.config.cjs --only website
               else
@@ -81,10 +79,5 @@ jobs:
             fi
             
             pm2 save
-            # 只有 Nginx 配置文件存在时才尝试 reload
-            [ -f /etc/nginx/nginx.conf ] && nginx -t && systemctl reload nginx
-            
-            echo "✅ 测试环境部署成功！"
+            echo "✅ 阿里云测试环境部署成功！"
           EOF
-          
-          rm -f private_key
