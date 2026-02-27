@@ -41,7 +41,6 @@ const GetInTouchButtonGroup = (props: GetInTouchButtonGroupProps) => {
           onClick={onBack}
           block
           type="secondary"
-          className="mobile:vw-h-48"
           icon={<BackSvg />}
         >
           Back

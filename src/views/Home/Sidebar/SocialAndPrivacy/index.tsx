@@ -41,11 +41,22 @@ const SocialAndPrivacy = (props: Props) => {
       ) : (
         <Button type="secondary" onClick={onShowSocialAndPrivacyModal}>About</Button>
       )}
+      {isShowSocialAndPrivacyModal && (
+    <>
       {isMobile ? (
-        <SocialAndPrivacyMobile isShowSocialAndPrivacyModal={isShowSocialAndPrivacyModal} setIsShowSocialAndPrivacyModal={setIsShowSocialAndPrivacyModal} />
+        <SocialAndPrivacyMobile
+          isShowSocialAndPrivacyModal={isShowSocialAndPrivacyModal}
+          setIsShowSocialAndPrivacyModal={setIsShowSocialAndPrivacyModal}
+        />
       ) : (
-        <SocialAndPrivacyWeb placement={placement} isShowSocialAndPrivacyModal={isShowSocialAndPrivacyModal} setIsShowSocialAndPrivacyModal={setIsShowSocialAndPrivacyModal} />
+        <SocialAndPrivacyWeb
+          placement={placement}
+          isShowSocialAndPrivacyModal={isShowSocialAndPrivacyModal}
+          setIsShowSocialAndPrivacyModal={setIsShowSocialAndPrivacyModal}
+        />
       )}
+    </>
+  )}
     </div>
   )
 }
