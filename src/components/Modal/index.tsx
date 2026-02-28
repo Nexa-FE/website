@@ -1,9 +1,11 @@
+"use client";
 import { ReactNode, useEffect, useRef, useState } from "react";
 import Styles from "./index.module.scss";
 import classNames from "classnames";
 import CloseSvg from "@/assets/images/modal/close.svg";
 import Scrollbar, { ScrollRef } from "../Scrollbar";
 import useClickOutSide from "@/hooks/useClickOutSide";
+import { createPortal } from "react-dom";
 
 export interface ModalProps {
   visible: boolean;
@@ -21,6 +23,7 @@ const Modal = (props: ModalFullProps) => {
   const scrollRef = useRef<ScrollRef>(null);
   const contentRef = useRef(null);
   const disabledRef = useRef(true);
+  const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
     if (visible) {
@@ -45,7 +48,7 @@ const Modal = (props: ModalFullProps) => {
     }
   });
 
-  return (
+  const modalContent = (
     <div
       className={classNames(
         Styles.modalContainer,
@@ -85,6 +88,9 @@ const Modal = (props: ModalFullProps) => {
       </Scrollbar>
     </div>
   );
+  const portalTarget = document.getElementById("portal-root") || document.body;
+
+  return createPortal(modalContent, portalTarget);
 };
 
 export default Modal;

@@ -10,9 +10,12 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <head></head>
-      <body>
-        <Provider>{children}</Provider>
+      <head />
+      <body className="overflow-hidden">
+        <div className="scale-wrapper">
+          <Provider>{children}</Provider>
+        </div>
+        <div id="portal-root" />
       </body>
     </html>
   );
