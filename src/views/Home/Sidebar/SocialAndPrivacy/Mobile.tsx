@@ -52,9 +52,6 @@ const SocialAndPrivacyMobile = (props: SocialAndPrivacyProps) => {
       <div className='bg-black relative z-[2]'>
         <div className='mobile:vw-h-60 flex-row-center-between mobile:vw-px-24'>
           <Logo />
-          <div className='mobile:vw-size-32 opacity-80 active:opacity-100 duration-300' onClick={() => setHide(true)}>
-            <CloseSvg />
-          </div>
         </div>
         <div className={classNames(
           'mobile:vw-pt-40 mobile:vw-pb-72 mobile:vw-px-20',
