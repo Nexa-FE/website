@@ -12,11 +12,6 @@ export default function NoDragProvider({
       e.preventDefault();
       return false;
     };
-
-    const preventSelect = (e: Event) => {
-      e.preventDefault();
-      return false;
-    };
     document.addEventListener("dragstart", preventDrag, false);
     return () => {
       document.removeEventListener("dragstart", preventDrag);

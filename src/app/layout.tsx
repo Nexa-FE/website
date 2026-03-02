@@ -11,7 +11,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <head />
-      <body className="overflow-hidden">
+      <body className="overflow-hidden fixed touch-none">
         <div className="scale-wrapper">
           <Provider>{children}</Provider>
         </div>
