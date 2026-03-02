@@ -49,7 +49,7 @@ const UnderlinedInput: React.FC<UnderlinedInputProps> = ({
           "border-solid text-white placeholder-white/40",
           "focus:outline-none web:py-[12px] mobile:vw-py-12",
           "web:text-[16px] mobile:vw-text-16 leading-[150%]",
-          "transition-colors duration-200",
+          "transition-colors duration-200 rounded-none",
           borderStyle(),
           className,
         )}
