@@ -1,20 +1,23 @@
 .modalContainer {
-  // 初始状态：完全在底部下方隐藏
+  transform: translateY(100%);
+
   .modalMain {
-    transform: translateY(100%);
+    transform: scale(0.3)  translateY(100%);
     opacity: 0;
-    transition: transform 0.28s cubic-bezier(0.22, 0.61, 0.36, 1),
-                opacity 0.28s ease-out;
+    transition: transform 0.5s ease-in-out,
+                opacity 0.5s ease-out;
   }
 
   .mask {
     opacity: 0;
-    transition: opacity 0.28s ease-out;
+    transition: opacity 0.5s ease-out;
   }
 
   &.show {
+    transform: translateY(0);
+
     .modalMain {
-      transform: translateY(0);
+      transform: scale(1) translateY(0);
       opacity: 1;
     }
 
@@ -24,11 +27,11 @@
   }
 
   &.hide {
+    transform: translateY(0);
+
     .modalMain {
-      transform: translateY(100%);
+      transform: scale(0.94)  translateY(100%);
       opacity: 0;
-      transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1),
-                  opacity 0.28s ease-in;
     }
 
     .mask {

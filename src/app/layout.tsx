@@ -12,10 +12,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en">
       <head />
       <body className="overflow-hidden fixed touch-none">
-        <div className="scale-wrapper">
           <Provider>{children}</Provider>
-        </div>
-        <div id="portal-root" />
       </body>
     </html>
   );

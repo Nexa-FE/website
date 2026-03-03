@@ -4,7 +4,6 @@ import classNames from "classnames";
 import { ModalProps } from "../Modal";
 import Scrollbar, { ScrollRef } from "../Scrollbar";
 
-/** 下拉超过该高度（px）松手后关闭 */
 const DRAG_CLOSE_THRESHOLD = 60;
 
 export interface PopupProps extends ModalProps {

@@ -5,7 +5,6 @@ import classNames from "classnames";
 import CloseSvg from "@/assets/images/modal/close.svg";
 import Scrollbar, { ScrollRef } from "../Scrollbar";
 import useClickOutSide from "@/hooks/useClickOutSide";
-import { createPortal } from "react-dom";
 
 export interface ModalProps {
   visible: boolean;
@@ -23,7 +22,6 @@ const Modal = (props: ModalFullProps) => {
   const scrollRef = useRef<ScrollRef>(null);
   const contentRef = useRef(null);
   const disabledRef = useRef(true);
-  const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
     if (visible) {
@@ -48,12 +46,12 @@ const Modal = (props: ModalFullProps) => {
     }
   });
 
-  const modalContent = (
+  return (
     <div
       className={classNames(
         Styles.modalContainer,
         "fixed inset-0 z-[101] flex-col-center",
-        { [Styles.show]: visible && isShow, [Styles.hide]: visible && !isShow },
+        { [Styles.show]: visible && isShow,    [Styles.hide]: visible && !isShow, },
       )}
     >
       <div
@@ -88,9 +86,6 @@ const Modal = (props: ModalFullProps) => {
       </Scrollbar>
     </div>
   );
-  const portalTarget = document.getElementById("portal-root") || document.body;
-
-  return createPortal(modalContent, portalTarget);
 };
 
 export default Modal;
