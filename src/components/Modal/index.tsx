@@ -1,3 +1,4 @@
+"use client";
 import { ReactNode, useEffect, useRef, useState } from "react";
 import Styles from "./index.module.scss";
 import classNames from "classnames";
@@ -50,7 +51,7 @@ const Modal = (props: ModalFullProps) => {
       className={classNames(
         Styles.modalContainer,
         "fixed inset-0 z-[101] flex-col-center",
-        { [Styles.show]: visible && isShow, [Styles.hide]: visible && !isShow },
+        { [Styles.show]: visible && isShow,    [Styles.hide]: visible && !isShow, },
       )}
     >
       <div

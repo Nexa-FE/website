@@ -48,7 +48,7 @@ export default function ProjectDetailsStep() {
         </section>
 
         <section>
-          <GetInTouchFormTitle title="Project Budget (USD)*" />
+          <GetInTouchFormTitle title="Project Budget (USD) *" />
           <OptionContainer>
             {BudgetOptions.map((option) => (
               <Option

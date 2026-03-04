@@ -65,17 +65,18 @@ const CooperationModelStep = () => {
   return (
     <div className="flex-col h-full web:gap-[20px] mobile:vw-gap-20">
       <GetInTouchModalHeader title="Cooperation Models" />
-
       <GetInTouchFormContainer>
-        {modelsOrder.map((modelType) => (
-          <CooperationModelCard
-            key={modelType}
-            modelType={modelType}
-            isRecommended={recommended === modelType}
-            selectedModel={selectedModel}
-            onSelect={() => handleSelect(modelType)}
-          />
-        ))}
+        <div className="web:space-y-[20px] mobile:vw-space-y-20">
+          {modelsOrder.map((modelType) => (
+            <CooperationModelCard
+              key={modelType}
+              modelType={modelType}
+              isRecommended={recommended === modelType}
+              selectedModel={selectedModel}
+              onSelect={() => handleSelect(modelType)}
+            />
+          ))}
+        </div>
       </GetInTouchFormContainer>
 
       <GetInTouchButtonGroup />

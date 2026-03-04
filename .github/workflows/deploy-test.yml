@@ -1,0 +1,97 @@
+name: Remote Deploy
+
+on:
+  push:
+    branches:
+      - dev
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Create .env file
+        run: |
+          echo "${{ secrets.DEV_ENV_CONTENT }}" > .env
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      # 1. 编译打包 (包含后端逻辑，生成 .next)
+      - name: Install and Build
+        env:
+          BUILD_FOR_SERVER: 'true'
+        run: |
+          npm install --legacy-peer-deps
+          npm run build
+
+      # 2. 压缩产物 (排除 node_modules 以减小体积)
+      - name: Pack for deploy
+        run: |
+          tar -czf /tmp/deploy.tar.gz --exclude=node_modules --exclude=.git --exclude=out .
+          mv /tmp/deploy.tar.gz .
+
+      # 3. 部署前置准备：停止服务释放占用，并清理 npm 历史日志防止 Inode 爆满
+      - name: Pre-deploy Cleanup
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: 47.121.133.169
+          username: root
+          key: ${{ secrets.SSH_DEV_PRIVATE_KEY }}
+          passphrase: ${{ secrets.SSH_DEV_PASSPHRASE }}
+          script: |
+            # 停止服务释放文件锁
+            pm2 stop website || true
+            # 物理清理 npm 日志目录，防止 241 万碎文件再次撑爆 Inode
+            find /root/.npm/_logs -type f -delete 2>/dev/null || true
+            # 预创建目录
+            mkdir -p /workspace/website
+
+      # 4. 传输文件
+      - name: Deploy to Server via SCP
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: 47.121.133.169
+          username: root
+          key: ${{ secrets.SSH_DEV_PRIVATE_KEY }}
+          passphrase: ${{ secrets.SSH_DEV_PASSPHRASE }}
+          source: "deploy.tar.gz"
+          target: "/workspace/website/"
+          overwrite: true
+          timeout: 120s # 针对阿里云低配机型增加超时容错
+
+      # 5. 远程解压、安装生产依赖并重启
+      - name: Extract and Start on Server
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: 47.121.133.169
+          username: root
+          key: ${{ secrets.SSH_DEV_PRIVATE_KEY }}
+          passphrase: ${{ secrets.SSH_DEV_PASSPHRASE }}
+          script: |
+            cd /workspace/website
+            
+            # 解压并立即删除压缩包释放空间
+            tar -xzf deploy.tar.gz
+            rm -f deploy.tar.gz
+            
+            # 加载环境变量 (确保能找到 npm/pm2)
+            export NVM_DIR="$HOME/.nvm"
+            [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+            
+            # 安装生产依赖：使用 --no-audit 减少 Inode 产生，使用 --prefer-offline 加速
+            npm ci --omit=dev --legacy-peer-deps --no-audit --no-fund
+            
+            # 启动或重启服务
+            (pm2 reload ecosystem.config.cjs --only website 2>/dev/null) || pm2 start ecosystem.config.cjs
+            pm2 save
+            
+            # Nginx 检查
+            nginx -t && systemctl reload nginx
+            echo "🚀 部署完成！"
