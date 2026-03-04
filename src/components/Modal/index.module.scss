@@ -1,23 +1,10 @@
 .modalContainer {
-  transform: translateY(100%);
-
-  .modalMain {
-    transform: scale(0.3)  translateY(100%);
-    opacity: 0;
-    transition: transform 0.5s ease-in-out,
-                opacity 0.5s ease-out;
-  }
-
-  .mask {
-    opacity: 0;
-    transition: opacity 0.5s ease-out;
-  }
+  transform: translateX(100%);
 
   &.show {
-    transform: translateY(0);
+    transform: translateX(0%);
 
     .modalMain {
-      transform: scale(1) translateY(0);
       opacity: 1;
     }
 
@@ -25,17 +12,18 @@
       opacity: 1;
     }
   }
-
+  
   &.hide {
-    transform: translateY(0);
-
-    .modalMain {
-      transform: scale(0.94)  translateY(100%);
-      opacity: 0;
-    }
-
-    .mask {
-      opacity: 0;
-    }
+    transform: translateX(0%);
   }
 }
+
+.mask {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.modalMain {
+  transition: opacity 0.3s ease-in-out;
+}
+
