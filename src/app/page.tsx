@@ -20,7 +20,6 @@ export default function Home() {
       "w-full h-full page-init-animation",
       'web-large:flex web-large:gap-[20px] web-large:overflow-hidden',
       'web-mini-and-mobile:overflow-y-auto hide-scrollbar',
-      "scale-wrapper"
     )}>
       <HomeHeader isButtonInViewport={isButtonInViewport} />
       <HomeSidebar ref={sloganRef} />
