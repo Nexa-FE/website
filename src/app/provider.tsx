@@ -10,7 +10,9 @@ const Provider = ({ children }: { children: React.ReactNode }) => {
         <GetInTouchProvider>
           <ModalProvider>
             <NoDragProvider>
-              {children}
+              <div className="scale-wrapper">
+                {children}
+              </div>
             </NoDragProvider>
           </ModalProvider>
         </GetInTouchProvider>
