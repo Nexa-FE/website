@@ -2,8 +2,8 @@ import OpenmindImage from '@/assets/images/showreel/openmind.png'
 import FabriGoundationImgage from '@/assets/images/showreel/fabric-foundation.png'
 import FabricFoundationLogo1Image from '@/assets/images/showreel/fabric-foundation-logo1.png'
 import FabricFoundationLogo2Image  from '@/assets/images/showreel/fabric-foundation-logo2.png'
-import OpenmlindDashboardImage from '@/assets/images/showreel/openmlind-dashboard.png'
-import OpenmlindAppImage from '@/assets/images/showreel/openmind-app.png'
+import OpenmindDashboardImage from '@/assets/images/showreel/openmind-dashboard.png'
+import OpenmindAppImage from '@/assets/images/showreel/openmind-app.png'
 import UIDesign1Image from '@/assets/images/showreel/ui-design1.png'
 import UIDesign2Image from '@/assets/images/showreel/ui-design2.png'
 import OpenmindUI2Image from '@/assets/images/showreel/openmind-ui2.png'
@@ -52,7 +52,7 @@ export interface ShowreelCardProps {
 
 export const showreels: ShowreelCardProps[] = [
   {
-    name: 'OpenMlind',
+    name: 'OpenMind',
     image: OpenmindImage,
     tags: ['Video', '3D', 'Animation','AI'],
     size: 'large',
@@ -70,20 +70,20 @@ export const showreels: ShowreelCardProps[] = [
     size: 'small',
   },
   {
-    name: 'OpenMlind',
+    name: 'Fabric Foundation',
     image: FabricFoundationLogo2Image,
     tags: ['Brand', 'Graphics', 'LOGO'],
     size: 'small',
   },
   {
-    name: 'OpenMlind Dashboard',
-    image: OpenmlindDashboardImage,
+    name: 'OpenMind Dashboard',
+    image: OpenmindDashboardImage,
     tags: ['UI/UX', 'Robots', 'AI', 'Product Design'],
     size: 'large',
   },
   {
-    name: 'Openmind App',
-    image: OpenmlindAppImage,
+    name: 'OpenMind App',
+    image: OpenmindAppImage,
     tags: ['UI/UX', 'Robots', 'AI'],
     size: 'large',
   },
