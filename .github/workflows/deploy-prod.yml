@@ -34,7 +34,7 @@ jobs:
 
       - name: Pack for deploy
         run: |
-          tar -czf deploy.tar.gz .next .env public package.json package-lock.json ecosystem.config.cjs next.config.ts src
+          tar -czf deploy.tar.gz .next .env package.json package-lock.json ecosystem.config.cjs next.config.ts src
 
       - name: Pre-deploy Cleanup
         uses: appleboy/ssh-action@v1.0.3
