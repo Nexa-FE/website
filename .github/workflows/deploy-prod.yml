@@ -41,8 +41,8 @@ jobs:
       - name: Deploy to Server via SCP
         uses: appleboy/scp-action@v0.1.7
         with:
-          host: 54.255.238.180
-          username: ubuntu
+          host: 175.27.231.161
+          username: root
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           source: "deploy.tar.gz"
           target: "/home/ubuntu/website/"
@@ -51,13 +51,13 @@ jobs:
       - name: Extract and Start on Server
         uses: appleboy/ssh-action@v1.0.3
         with:
-          host: 54.255.238.180
+          host: 175.27.231.161
           username: ubuntu
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
             # 确保目录存在
-            mkdir -p /home/ubuntu/website/
-            cd /home/ubuntu/website/
+            mkdir -p /root/workspace/website/
+            cd /root/workspace/website/
             
             # 1. 解压并覆盖
             tar -xzf deploy.tar.gz --overwrite
