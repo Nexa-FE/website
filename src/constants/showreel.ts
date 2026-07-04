@@ -219,18 +219,18 @@ export const showreels: ShowreelCardProps[] = [
     tags: ['UI/UX', 'Motion', 'Network', '3D'],
     size: 'large',
   },
-  {
-    name: 'RateX',
-    image: RateXTokenImage,
-    tags: ['IP', 'Brand', 'Social', 'Graphics'],
-    size: 'small',
-  },
-  {
-    name: 'RateX',
-    image: RateXUIImage,
-    tags: ['UI/UX', 'Crypto', 'Finance', 'Product Design'],
-    size: 'small',
-  },
+  // {
+  //   name: 'RateX',
+  //   image: RateXTokenImage,
+  //   tags: ['IP', 'Brand', 'Social', 'Graphics'],
+  //   size: 'small',
+  // },
+  // {
+  //   name: 'RateX',
+  //   image: RateXUIImage,
+  //   tags: ['UI/UX', 'Crypto', 'Finance', 'Product Design'],
+  //   size: 'small',
+  // },
   {
     name: 'Paneco',
     image: PanecoBgImage,
@@ -249,12 +249,12 @@ export const showreels: ShowreelCardProps[] = [
     tags: ['Brand', 'Social', 'Crypto'],
     size: 'small',
   },
-  {
-    name: 'Redacted-Airways',
-    image: RedactedBgImage,
-    tags: ['UI/UX', 'Motion', 'Crypto'],
-    size: 'large',
-  },
+  // {
+  //   name: 'Redacted-Airways',
+  //   image: RedactedBgImage,
+  //   tags: ['UI/UX', 'Motion', 'Crypto'],
+  //   size: 'large',
+  // },
   {
     name: 'Bitsota',
     image: BitsotaLogoImage,
@@ -273,42 +273,42 @@ export const showreels: ShowreelCardProps[] = [
     tags: ['Brand', 'Social', 'Crypto'],
     size: 'large',
   },
-  {
-    name: 'Jirasan',
-    image: JirasanImage,
-    tags: ['Social', 'UI/UX', 'Crypto'],
-    size: 'large',
-  },
-  {
-    name: 'Redacted',
-    image: RedactedWebImage,
-    tags: ['UI/UX', 'Web', 'NFT'],
-    size: 'large',
-  },
-  {
-    name: 'HiIoT',
-    image: HilotHftImage,
-    tags: ['UI/UX', 'Brand', 'Crypto','NFT'],
-    size: 'small',
-  },
-  {
-    name: 'ZO',
-    image: ZOImage,
-    tags: ['Brand', 'Crypto', 'Logo'],
-    size: 'small',
-  },
+  // {
+  //   name: 'Jirasan',
+  //   image: JirasanImage,
+  //   tags: ['Social', 'UI/UX', 'Crypto'],
+  //   size: 'large',
+  // },
+  // {
+  //   name: 'Redacted',
+  //   image: RedactedWebImage,
+  //   tags: ['UI/UX', 'Web', 'NFT'],
+  //   size: 'large',
+  // },
+  // {
+  //   name: 'HiIoT',
+  //   image: HilotHftImage,
+  //   tags: ['UI/UX', 'Brand', 'Crypto','NFT'],
+  //   size: 'small',
+  // },
+  // {
+  //   name: 'ZO',
+  //   image: ZOImage,
+  //   tags: ['Brand', 'Crypto', 'Logo'],
+  //   size: 'small',
+  // },
   {
     name: 'Pixl',
     image: PixlImage,
     tags: ['Web', 'UI/UX', '3D', 'Animation'],
     size: 'large',
   },
-  {
-    name: 'Swipooor',
-    image: TradoorUIImage,
-    tags: ['UI/UX', 'Finance', 'Web3'],
-    size: 'large',
-  }
+  // {
+  //   name: 'Swipooor',
+  //   image: TradoorUIImage,
+  //   tags: ['UI/UX', 'Finance', 'Web3'],
+  //   size: 'large',
+  // }
 ]
 
 export interface FilterTagItemType {
