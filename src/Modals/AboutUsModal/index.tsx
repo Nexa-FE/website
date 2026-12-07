@@ -63,7 +63,7 @@ const AboutUsModal = () => {
           <div className="web:w-[300px] web:h-[48px] mobile:vw-w-200 mobile:vw-h-32">
             <Image src={AvatarImage} alt="avatar" width={300} height={48} />
           </div>
-          <a href="mailto:job@gmail.com" target="_blank">
+          <a href="mailto:hi@nexaideas.com" target="_blank">
             <Button>Join Us</Button>
           </a>
         </div>

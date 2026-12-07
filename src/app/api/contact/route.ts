@@ -145,7 +145,8 @@ export async function POST(request: NextRequest) {
 
     // 获取邮件配置
     const emailConfig = getEmailConfig();
-    const recipientEmail = process.env.LARK_RECIPIENT_EMAIL;
+    // 咨询统一发到公司邮箱；可用 LARK_RECIPIENT_EMAIL 覆盖
+    const recipientEmail = (process.env.LARK_RECIPIENT_EMAIL || 'hi@nexaideas.com').trim();
 
     // 创建邮件传输器
     const transporter = nodemailer.createTransport(emailConfig);

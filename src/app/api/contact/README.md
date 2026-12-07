@@ -166,11 +166,14 @@ async function submitContactForm(formData: ContactFormData) {
 # 开发模式
 NEXT_PUBLIC_IS_DEV=true
 
-# 飞书邮箱配置
+# 飞书邮箱配置（发件账号）
 LARK_EMAIL_USER=website@nexaideas.com
 LARK_EMAIL_PASS=your-smtp-password
 LARK_SMTP_HOST=smtp.larksuite.com
 LARK_SMTP_PORT=587
+
+# 收件邮箱（咨询表单最终发到这里；不配则默认 hi@nexaideas.com）
+LARK_RECIPIENT_EMAIL=hi@nexaideas.com
 
 # API 安全密钥（前后端保持一致）
 API_SECRET=your-secret-key-change-in-production

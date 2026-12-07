@@ -18,7 +18,9 @@ axios.interceptors.response.use((response: AxiosResponse) => response,
 axios.interceptors.request.use((config) => {
   config.headers["Content-Type"] = "application/json";
   config.timeout = 30000;
-  config.baseURL = '/nexaideas/website';
+  // 线上 Nginx 挂在 /nexaideas/website；本地 next dev 无此前缀
+  config.baseURL =
+    process.env.NODE_ENV === "production" ? "/nexaideas/website" : "";
   return config;
 }, (error) => {
   return Promise.reject(error);
