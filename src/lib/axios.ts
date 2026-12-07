@@ -18,9 +18,8 @@ axios.interceptors.response.use((response: AxiosResponse) => response,
 axios.interceptors.request.use((config) => {
   config.headers["Content-Type"] = "application/json";
   config.timeout = 30000;
-  // 线上 Nginx 挂在 /nexaideas/website；本地 next dev 无此前缀
-  config.baseURL =
-    process.env.NODE_ENV === "production" ? "/nexaideas/website" : "";
+  // www.nexaideas.com（Vercel）挂在根路径；若某环境有子路径，用 NEXT_PUBLIC_BASE_PATH 覆盖
+  config.baseURL = process.env.NEXT_PUBLIC_BASE_PATH || "";
   return config;
 }, (error) => {
   return Promise.reject(error);
